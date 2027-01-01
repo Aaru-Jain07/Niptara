@@ -114,3 +114,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f9fbf7}
 @keyframes blink{50%{opacity:.35}}
 .gp-done{margin:10px 14px 0;padding:10px 12px;border-radius:10px;background:var(--green2);color:#1b5a37;font-size:14px}
 @media(max-width:700px){.gp{left:10px;bottom:10px}.munshi-fab{width:56px;height:56px}}
+.gp .gp-min small{display:block;font-weight:400;color:var(--mute);font-size:12px;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gp .gp-min{text-align:left}
+.side-foot{padding-bottom:70px}
+@media(max-width:820px){.gp{bottom:84px;left:10px}.gp .gp-min small{display:none}#gpBtn{display:none}}
+@media(max-width:520px){.bar-x [data-gloss]{display:none}.bar .who b{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}}

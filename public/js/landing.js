@@ -37,7 +37,7 @@ const CAP=[['Day 0','Goods delivered, invoice raised','Kale Precision Works send
  ['Day 91','Paid in full, with interest','Faced with a claim that grows every month, many buyers settle. Niptara marks the invoice paid and updates the buyer\'s risk score.']];
 const S=$('#story'),fr=$$('.fr'),cap=$('#cap'),clk=$('#storyClock');let last=-1,tk=false;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const owed=late=>late<=0?0:AMT*(Math.pow(1+RED/12,Math.floor(late/30.4375))*(1+RED*(late-Math.floor(late/30.4375)*30.4375)/365)-1);
+const owed=late=>late<=0?0:481440*(Math.pow(1+RED/12,Math.floor(late/30.4375))*(1+RED*(late-Math.floor(late/30.4375)*30.4375)/365)-1);
 function draw(){tk=false;const r=S.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));$('#prog').style.width=(p*100)+'%';
  const i=Math.min(3,Math.floor(p*4)),local=clamp(p*4-i);
  fr.forEach((f,k)=>{f.classList.toggle('on',k===i);if(k===i)f.style.transform=`scale(${1.04+local*.06}) translate(${(k%2?-1:1)*local*1.2}%,${-local*.8}%)`});

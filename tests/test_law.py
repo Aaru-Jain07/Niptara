@@ -147,8 +147,8 @@ class App(unittest.TestCase):
         self.assertAlmostEqual(pack['annexure'][-1]['closing'] - pack['calc']['outstanding'], pack['calc']['interest'], delta=1.0)
         code, bc = app.route('POST', '/api/buyer-check', json.dumps({'csv': demo.ledger_csv()}).encode())
         self.assertEqual(code, 200)
-        self.assertEqual(bc['rows'], 7)
-        self.assertEqual([r['id'] for r in bc['this_year']['rows']], ['SPW-118'])
+        self.assertEqual(bc['rows'], 8)
+        self.assertEqual([r['id'] for r in bc['this_year']['rows']], ['SPW/25-26/118', 'SPW/25-26/131'])
 
     def test_reply_rules(self):
         r = app.read_reply('Sir 40 pcs rejected due to quality issue, will pay balance next week', {'acceptance_note': 'objection came after 15 days, so it does not stop the clock', 'days_late': 20})

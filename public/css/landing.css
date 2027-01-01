@@ -77,3 +77,4 @@ td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:l
 .faq details{border-bottom:1px solid var(--line);padding:16px 0}.faq summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary::after{content:"+";font:20px var(--mono);color:var(--saff)}.faq details[open] summary::after{content:"−"}.faq details p{color:var(--ink2);margin:10px 0 0;max-width:75ch}
 .foot{max-width:1240px;margin:70px auto 0;padding:26px clamp(16px,4vw,40px) 110px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;color:var(--ink2)}
+section[id]{scroll-margin-top:66px}

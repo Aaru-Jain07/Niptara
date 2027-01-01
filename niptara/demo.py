@@ -39,7 +39,7 @@ def workspace(today=None, role='supplier'):
               'Sahyadri Foods': {'turnover_cr': 35, 'on_treds': False, 'city': 'Nashik'},
               'Nexa Power Systems Ltd': {'turnover_cr': 2600, 'on_treds': True, 'city': 'Mumbai'}}
     return {'sample': True,
-            'profile': {'name': 'Shreeji Precision Works', 'udyam': 'UDYAM-MH-33-0012345', 'category': 'micro', 'activity': 'manufacturing',
+            'profile': {'name': 'Shreeji Precision Works (sample)', 'udyam': 'UDYAM-MH-33-0012345', 'category': 'micro', 'activity': 'manufacturing',
                         'investment_cr': 1.8, 'turnover_cr': 7.5, 'registered_on': (t - timedelta(days=900)).isoformat(), 'city': 'Bhiwandi',
                         'lang': 'en', 'role': 'supplier', 'note': 'Sample business for the demo. Not a real company.'},
             'invoices': rows, 'buyers': buyers, 'events': [], 'flags': {}, 'shares': []}
@@ -50,7 +50,8 @@ def ledger_csv(today=None):
     t = today or date.today()
     D = lambda n: (t - timedelta(days=n)).isoformat()
     lines = ['supplier,category,activity,invoice,invoice_date,amount,agreed_days,paid_on,paid_amount',
-             'Shreeji Precision Works,micro,manufacturing,SPW-118,%s,480000,60,,' % D(80),
+             'Shreeji Precision Works,micro,manufacturing,SPW/25-26/118,%s,480000,60,,' % D(150),
+             'Shreeji Precision Works,micro,manufacturing,SPW/25-26/131,%s,265000,45,,' % D(52),
              'Vaibhav Castings,small,manufacturing,VC-771,%s,920000,45,%s,920000' % (D(160), D(100)),
              'Ganesh Packaging,micro,manufacturing,GP-90,%s,156000,,%s,156000' % (D(40), D(30)),
              'Rudra Steel Traders,small,trading,RST-12,%s,640000,30,,' % D(70),
