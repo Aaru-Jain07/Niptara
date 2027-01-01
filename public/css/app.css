@@ -136,3 +136,9 @@ ul.left li.red{border-left-color:var(--red)}ul.left li.saff{border-left-color:va
 .kpis.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}@media(max-width:520px){.kpis.three{grid-template-columns:1fr}}
 table.mini{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}table.mini td,table.mini th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}table.mini .num{text-align:right}
 pre.msg{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font:14px var(--disp);margin:10px 0}
+.gp-body>.gp-tabs,.gp-body>.tour-who,.gp-body>.tour-step,.gp-body>.tour-dots,.gp-body>.tour-nav,.gp-body>#leftList{margin-left:14px;margin-right:14px}
+.gp-body>.gp-tabs{margin-top:10px}
+.gp ul.left li>div{flex:1;min-width:0}
+.gp ul.left li button.btn{display:inline-flex;width:auto;flex:none;padding:7px 10px;border-radius:10px;font-size:13px;white-space:nowrap}
+.gp ul.left li button.btn.ghost{border:1px solid var(--line);background:var(--card)}.gp ul.left li button.btn.saff{background:var(--saff);color:#15244a}
+@media(max-width:520px){.gp ul.left li{flex-direction:column;align-items:stretch}.gp ul.left li button.btn{justify-content:center}}
