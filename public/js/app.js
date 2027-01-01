@@ -30,7 +30,7 @@ async function load(){try{
  catch(e){if(e.status===401){store.del('token');return location.replace('/signin')}toast(e.message);ws=store.get('local-ws')||blank()}
  root=ws;if(mode!=='demo')role=(root.profile&&root.profile.role)||'supplier';root.flags=root.flags||{};if(cType())ws=root.clients[client].workspace;else client=null;if(role==='ca'&&!client)view='clients';
  $('#bizName').textContent=(root.profile.name||'Your business')+(client!=null?' › '+ws.profile.name:'');topbar();
- $('#modePill').innerHTML=mode==='demo'?`<span class="pill saff">Sample business, not a real company</span>`:mode==='local'?'<span class="pill">Saved in this browser</span>':`<span class="pill green">${esc(store.get('email',''))}</span>`;
+ $('#modePill').innerHTML=mode==='demo'?`<span class="pill saff" style="white-space:nowrap">Sample, not a real company</span>`:mode==='local'?'<span class="pill">Saved in this browser</span>':`<span class="pill green">${esc(store.get('email',''))}</span>`;
  await recompute();const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;if(!VIEWS.includes(view))view=views()[0];show(view);tourMaybe()}
 async function recompute(){try{res=await api('compute',{workspace:ws})}catch(e){toast(e.message)}nav();alerts()}
 function save(){if(mode==='demo')store.set('demo-ws-'+role,{day:NT.iso(new Date()),ws:root});else if(mode==='local')store.set('local-ws',root);
