@@ -160,5 +160,44 @@ class App(unittest.TestCase):
         self.assertIsNone(app.who(t[:-3] + 'AAA'))
 
 
+class V2(unittest.TestCase):
+    def test_cases_worked(self):
+        from niptara import cases
+        c = cases.worked()[0]['calc']
+        self.assertEqual(c['months'], 38)
+        self.assertAlmostEqual(c['interest'], 765952 * ((1 + 0.1275 / 12) ** 38 * (1 + 0.1275 * 20 / 365) - 1), places=1)
+        self.assertTrue(all(x['source'].startswith('https://') for x in cases.CASES))
+
+    def test_roles_and_forecast(self):
+        for role in ('supplier', 'buyer', 'ca'):
+            code, out = app.route('GET', '/api/demo?role=' + role, b'')
+            self.assertEqual(code, 200)
+            self.assertEqual(out['workspace']['profile']['role'], role)
+        r = app.compute(demo.workspace())
+        self.assertEqual(len(r['forecast']), 9)
+        self.assertAlmostEqual(sum(w['amount'] for w in r['forecast']), sum(c['outstanding'] for c in r['invoices'] if c['outstanding'] > 0 and c['status'] != 'disputed'), places=0)
+
+    def test_brief_rules(self):
+        b = app.brief(demo.workspace())
+        self.assertEqual(b['by'], 'rules')
+        self.assertTrue(b['bullets'])
+
+    def test_limitation(self):
+        c = law.invoice({'amount': 100, 'delivered_on': '2022-01-01'}, '2026-06-01', R)
+        self.assertIn('time-barred', c['limitation'])
+
+    def test_share_without_store(self):
+        old, app.STORE = app.STORE, None
+        try:
+            code, out = app.route('POST', '/api/share', json.dumps({'snapshot': {'number': 'x', 'seller': 'y'}}).encode())
+            self.assertEqual(code, 503)
+        finally:
+            app.STORE = old
+
+    def test_extract_file_needs_key(self):
+        out = app.extract_file('aGVsbG8=', 'image/png')
+        self.assertTrue(out.get('needs_key') or out.get('error'))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -140,6 +140,12 @@ def invoice(inv, today=None, bank_rate=None):
     out['interest_paid_late'] = money(late_paid)
     out['total_claim'] = money(left + interest)
     out['interest_start'] = start.isoformat()
+    if left > 0.005:
+        yrs = (today - due).days / 365.25
+        if yrs >= 3:
+            out['limitation'] = 'More than 3 years past the due date: a Council claim may be time-barred (Sonali Power, 2025).'
+        elif yrs >= 2.5:
+            out['limitation'] = 'Nearly 3 years past the due date. File soon: claims can become time-barred after 3 years.'
     out['steps'] = ladder(out)
     return out
 

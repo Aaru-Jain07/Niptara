@@ -3,7 +3,11 @@ rates and sums are real. Dates move with today, so the demo always shows live ov
 from datetime import date, timedelta
 
 
-def workspace(today=None):
+def workspace(today=None, role='supplier'):
+    if role == 'buyer':
+        return buyer(today)
+    if role == 'ca':
+        return ca(today)
     t = today or date.today()
     D = lambda n: (t - timedelta(days=n)).isoformat()
     inv = [
@@ -37,8 +41,8 @@ def workspace(today=None):
     return {'sample': True,
             'profile': {'name': 'Shreeji Precision Works', 'udyam': 'UDYAM-MH-33-0012345', 'category': 'micro', 'activity': 'manufacturing',
                         'investment_cr': 1.8, 'turnover_cr': 7.5, 'registered_on': (t - timedelta(days=900)).isoformat(), 'city': 'Bhiwandi',
-                        'lang': 'en', 'note': 'Sample business for the demo. Not a real company.'},
-            'invoices': rows, 'buyers': buyers, 'events': []}
+                        'lang': 'en', 'role': 'supplier', 'note': 'Sample business for the demo. Not a real company.'},
+            'invoices': rows, 'buyers': buyers, 'events': [], 'flags': {}, 'shares': []}
 
 
 def ledger_csv(today=None):
@@ -54,3 +58,20 @@ def ledger_csv(today=None):
              'Sai Electricals,small,manufacturing,SE-310,%s,1240000,45,,' % D(38),
              'Kiran Plastics,medium,manufacturing,KP-19,%s,410000,45,,' % D(90)]
     return '\n'.join(lines)
+
+
+def buyer(today=None):
+    return {'sample': True, 'profile': {'name': 'Orion Autoparts Ltd (sample)', 'role': 'buyer', 'category': 'large', 'turnover_cr': 1800,
+            'note': 'Sample buyer for the demo. Not a real company.'}, 'ledger': ledger_csv(today), 'invoices': [], 'buyers': {}, 'events': [], 'flags': {}}
+
+
+def ca(today=None):
+    a = workspace(today)
+    b = workspace(today)
+    b['profile'] = dict(b['profile'], name='Vighnaharta Packaging (sample)', udyam='UDYAM-MH-18-0067890', category='small', investment_cr=6, turnover_cr=42, city='Vasai')
+    b['invoices'] = [dict(i, party=i['party'].replace('Orion Autoparts Ltd', 'Sahyadri Foods'), amount=round(i['amount'] * 0.6)) for i in b['invoices'][4:10]]
+    return {'sample': True, 'profile': {'name': 'Joshi & Associates, CAs (sample)', 'role': 'ca', 'note': 'Sample CA firm for the demo.'},
+            'clients': [{'id': 'c1', 'name': a['profile']['name'], 'type': 'supplier', 'workspace': a},
+                        {'id': 'c2', 'name': b['profile']['name'], 'type': 'supplier', 'workspace': b},
+                        {'id': 'c3', 'name': 'Orion Autoparts Ltd (sample)', 'type': 'buyer', 'workspace': buyer(today)}],
+            'invoices': [], 'buyers': {}, 'events': [], 'flags': {}}

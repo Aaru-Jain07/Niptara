@@ -107,3 +107,28 @@ def works():
         except Exception as e:
             out[name] = 'no answer: ' + type(e).__name__
     return out
+
+
+def vision(system, text, b64, mime, wait=40):
+    """Gemini reads a photo or PDF. Returns JSON or None. Groq is not used here: it cannot read PDFs."""
+    if not key('GEMINI_API_KEY'):
+        return None
+    last = None
+    for model in [m for m in dict.fromkeys([key('GEMINI_MODEL') or 'gemini-flash-latest', *MORE_GEMINI]) if rest.get(m, 0) < time.time()][:3]:
+        body = {'contents': [{'role': 'user', 'parts': [{'inline_data': {'mime_type': mime, 'data': b64}}, {'text': mask(text)}]}],
+                'systemInstruction': {'parts': [{'text': system}]},
+                'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json'}}
+        req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' % model, json.dumps(body).encode(),
+                                     {'Content-Type': 'application/json', 'x-goog-api-key': key('GEMINI_API_KEY')})
+        try:
+            with urllib.request.urlopen(req, timeout=wait) as r:
+                out = json.loads(r.read())
+            said = ''.join(p.get('text', '') for p in out['candidates'][0]['content']['parts'] if not p.get('thought'))
+            return json.loads(re.sub(r'^\s*```(?:json)?|```\s*$', '', said))
+        except PASS as e:
+            last = e
+            if getattr(e, 'code', 0) in (404, 429):
+                rest[model] = time.time() + (3600 if e.code == 404 else 60)
+    if last:
+        raise last
+    return None

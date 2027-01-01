@@ -9,9 +9,9 @@ import secrets
 import time
 from datetime import date, timedelta
 
-from . import demo, law, reader, risk, store, talk, words
+from . import cases, demo, law, reader, risk, store, talk, words
 
-VERSION = '1.0.0'
+VERSION = '2.0.0'
 STORE = None
 STORE_ERR = ''
 try:
@@ -105,6 +105,27 @@ def compute(ws, today=None):
         k = 'Not yet due' if c['status'] != 'overdue' else '1-30 days late' if dl <= 30 else '31-60 days late' if dl <= 60 else '61-90 days late' if dl <= 90 else '90+ days late'
         ageing[k] += c['outstanding']
     todo = sorted([c for c in open_rows if c.get('stage')], key=lambda c: (-c['days_late'], -c['outstanding']))
+    lag = {}
+    for name, cs in by.items():
+        done = [c['days_late'] for c in cs if c['status'] in ('paid late', 'paid on time')]
+        lag[name] = round(sum(done) / len(done)) if done else 30
+    weeks = [{'week': (today + timedelta(days=7 * k)).isoformat(), 'amount': 0.0} for k in range(8)] + [{'week': 'later', 'amount': 0.0}]
+    for r in rows:
+        c = r['calc']
+        if c['outstanding'] <= 0 or c['status'] == 'disputed' or not c.get('due_on'):
+            continue
+        exp = max(today, law.d(c['due_on']) + timedelta(days=lag.get(r['inv'].get('party') or 'Unknown', 30)))
+        k = (exp - today).days // 7
+        weeks[min(k, 8)]['amount'] += c['outstanding']
+    reg = law.d(prof.get('registered_on'))
+    warnings = []
+    if reg:
+        early = [r['calc']['number'] or r['calc']['id'] for r in rows if law.d(r['inv'].get('invoice_date')) and law.d(r['inv'].get('invoice_date')) < reg]
+        if early:
+            warnings.append('%d invoice%s dated before your Udyam registration. Courts have held that the Act protects supplies made after registration (Silpi Industries, 2021).' % (len(early), '' if len(early) == 1 else 's'))
+    barred = [c for c in (r['calc'] for r in rows) if c.get('limitation')]
+    if barred:
+        warnings.append('%d invoice%s close to or past the 3-year limit for a Council claim.' % (len(barred), '' if len(barred) == 1 else 's'))
     paid = [r['calc'] for r in rows if r['calc']['status'] in ('paid late', 'paid on time')]
     dso = round(sum(c['days_late'] for c in paid) / len(paid)) if paid else 0
     return {'today': today.isoformat(), 'category': cat, 'covered': is_covered, 'rate': 3 * rate, 'bank_rate': rate,
@@ -117,7 +138,32 @@ def compute(ws, today=None):
             'invoices': [r['calc'] for r in rows], 'buyers': buyers,
             'todo': [{'id': c['id'], 'party': c['party'], 'number': c['number'], 'stage': c['stage'], 'days_late': c['days_late'],
                       'outstanding': c['outstanding'], 'interest': c['interest']} for c in todo[:8]],
-            'registered_before': prof.get('registered_on')}
+            'registered_before': prof.get('registered_on'), 'forecast': [dict(w, amount=round(w['amount'], 2)) for w in weeks],
+            'warnings': warnings}
+
+
+def extract_file(b64, mime, name=''):
+    """A photo or PDF: Gemini writes out the words it sees, then the same checks run on that transcript."""
+    if mime not in ('application/pdf', 'image/jpeg', 'image/png', 'image/webp'):
+        return {'error': 'Send a PDF, JPG, PNG or WebP file.'}
+    if len(b64) > 5_500_000:
+        return {'error': 'That file is over 4 MB. Send a smaller copy.'}
+    if not talk.key('GEMINI_API_KEY'):
+        return {'error': 'Reading photos and PDFs needs the Gemini key on the server. Paste the text instead for now.', 'needs_key': True}
+    sys_ = ('You read Indian business documents (invoice, purchase order, challan, court order, WhatsApp screenshot) in any language. '
+            'Return {"transcript": every word you can read, in reading order, exactly as printed, "doc_type": short label}. Do not summarise.')
+    try:
+        d = talk.vision(sys_, 'Transcribe this document.', b64, mime)
+    except Exception as e:
+        return {'error': 'The AI could not read that file just now (%s). Try again, or paste the text.' % (getattr(e, 'code', '') or type(e).__name__)}
+    t = (d or {}).get('transcript') or ''
+    if not t.strip():
+        return {'error': 'No readable text was found in that file.'}
+    out = extract(t)
+    out['transcript'] = t[:20000]
+    out['doc_type'] = (d or {}).get('doc_type', '')
+    out['from_file'] = True
+    return out
 
 
 def extract(text, use_ai=True):
@@ -317,6 +363,33 @@ def munshi(question, ws, lang='en', history=None):
     return {'answer': ans, 'by': 'rules', 'note': 'The AI is off, so this is a fixed summary.' if not talk.ai_on() else ''}
 
 
+def brief(ws, lang='en'):
+    """Today's plan in a few lines. The AI writes it from the engine's numbers; without AI a fixed summary is used."""
+    res = compute(ws)
+    t = res['totals']
+    todo = res['todo'][:5]
+    facts = {'totals': t, 'rate': res['rate'], 'todo': todo, 'buyers': [{k: b[k] for k in ('name', 'grade', 'overdue', 'advice', 'on_treds')} for b in res['buyers'][:5]],
+             'forecast': res['forecast'], 'warnings': res['warnings']}
+    if talk.ai_on():
+        sys_ = ('You are the collections advisor inside Niptara for an Indian micro or small business. Write today\'s plan in %s as 3 to 5 short bullet '
+                'points, most urgent first: who to chase, with what step, what money is expected in the next 4 weeks, and any legal warning. Use ONLY '
+                'numbers from DATA, written exactly as rupees with Indian commas. Plain words, no greeting. Return {"bullets": ["..."], "headline": "one sentence"}.') % words.LANGS.get(lang, 'English')
+        try:
+            d = talk.ask(sys_, 'DATA: ' + json.dumps(facts, ensure_ascii=False), wait=20, good=lambda d: isinstance(d.get('bullets'), list) and d['bullets'])
+            if d and isinstance(d.get('bullets'), list):
+                return {'headline': d.get('headline', ''), 'bullets': [str(b) for b in d['bullets'][:5]], 'by': 'ai'}
+        except Exception:
+            pass
+    b = []
+    for x in todo[:3]:
+        b.append('%s: %s on %s (%s, %s late).' % (x['party'], {'nudge': 'send a friendly note', 'reminder': 'send a polite reminder', 'firm': 'send a firm reminder', 'interest': 'send the interest demand', 'notice': 'send the legal notice', 'odr': 'build the ODR case'}.get(x['stage'], 'follow up'),
+                                                x['number'], words.inr(x['outstanding']), '%d days' % x['days_late'] if x['days_late'] else 'not yet'))
+    nxt = sum(w['amount'] for w in res['forecast'][:4])
+    b.append('About %s is likely to come in over the next 4 weeks, going by how each buyer has paid before.' % words.inr(nxt))
+    b.extend(res['warnings'][:1])
+    return {'headline': '%s overdue, with %s of interest owed by law.' % (words.inr(t['overdue']), words.inr(t['interest'])), 'bullets': b, 'by': 'rules'}
+
+
 def route(method, path, body, ip='', auth=''):
     p = path.split('?')[0].rstrip('/')
     try:
@@ -350,8 +423,47 @@ def route(method, path, body, ip='', auth=''):
     if p == '/api/rates':
         return 200, {'bank_rate': law.BANK_RATE, 'interest_rate': 3 * law.BANK_RATE, 'source': law.BANK_RATE_SOURCE, 'limits': law.LIMITS}
     if p == '/api/demo':
-        ws = demo.workspace()
+        role = (path.split('role=')[1].split('&')[0] if 'role=' in path else 'supplier')
+        ws = demo.workspace(role=role)
         return 200, {'workspace': ws, 'result': compute(ws), 'ledger': demo.ledger_csv()}
+    if p == '/api/cases':
+        return 200, {'cases': cases.worked(), 'stats': cases.STATS, 'bank_rate': law.BANK_RATE, 'rate_source': law.BANK_RATE_SOURCE}
+    if p == '/api/brief' and method == 'POST':
+        return 200, brief(data.get('workspace') or {}, data.get('lang', 'en'))
+    if p == '/api/extract-file' and method == 'POST':
+        out = extract_file(data.get('data', ''), data.get('mime', ''), data.get('name', ''))
+        return (400 if out.get('error') else 200), out
+    if p == '/api/share' and method == 'POST':
+        if not STORE:
+            return 503, {'error': 'Sharing a link with the buyer needs the database keys on the server.'}
+        snap = data.get('snapshot') or {}
+        if not snap.get('number') or not snap.get('seller'):
+            return 400, {'error': 'Nothing to share.'}
+        sid = secrets.token_urlsafe(9)
+        rec = {'snapshot': {k: snap.get(k) for k in ('number', 'seller', 'buyer', 'amount', 'outstanding', 'interest', 'total_claim', 'due_on', 'accepted_on', 'days_late', 'rate', 'udyam', 'category')},
+               'at': time.time(), 'answers': []}
+        STORE.set('share:' + sid, json.dumps(rec, ensure_ascii=False))
+        return 200, {'id': sid}
+    m = re.fullmatch(r'/api/share/([\w-]{6,20})(/answer)?', p)
+    if m:
+        if not STORE:
+            return 503, {'error': 'This link needs the database keys on the server.'}
+        raw = STORE.get('share:' + m.group(1))
+        if not raw:
+            return 404, {'error': 'This link has expired or does not exist.'}
+        rec = json.loads(raw)
+        if m.group(2) and method == 'POST':
+            kind = data.get('kind')
+            if kind not in ('promise', 'dispute', 'paid', 'question'):
+                return 400, {'error': 'Choose an answer.'}
+            if len(rec['answers']) >= 20:
+                return 429, {'error': 'This link has had enough answers.'}
+            ans = {'kind': kind, 'date': (data.get('date') or '')[:10], 'note': (data.get('note') or '')[:600], 'utr': (data.get('utr') or '')[:40],
+                   'name': (data.get('name') or '')[:80], 'at': time.time()}
+            rec['answers'].append(ans)
+            STORE.set('share:' + m.group(1), json.dumps(rec, ensure_ascii=False))
+            return 200, {'saved': True}
+        return 200, rec
     if p == '/api/compute' and method == 'POST':
         return 200, compute(data.get('workspace') or {}, data.get('today'))
     if p == '/api/extract' and method == 'POST':

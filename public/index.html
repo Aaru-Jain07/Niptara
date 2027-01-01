@@ -4,121 +4,169 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Niptara · get paid on time, by law</title>
-<meta name="description" content="Niptara helps India's micro and small businesses recover late payments: legal clock, Section 16 interest, reminders in 13 languages, buyer risk, TReDS and a ready MSME ODR case.">
-<meta name="theme-color" content="#fbf7ef">
+<meta name="description" content="Niptara helps India's micro and small businesses recover late payments under the MSMED Act: legal clock, Section 16 interest, reminders in 13 languages, buyer replies, buyer risk, TReDS and a ready MSME ODR case.">
+<meta name="theme-color" content="#e4ebe3">
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="/img/desk-1.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/base.css?v=1"><link rel="stylesheet" href="/css/landing.css?v=1">
+<link rel="stylesheet" href="/css/base.css?v=2"><link rel="stylesheet" href="/css/landing.css?v=2">
 </head>
 <body>
-<div id="ad" class="ad" aria-hidden="true">
- <canvas id="adc"></canvas>
- <div class="ad-word" id="adWord"></div>
- <svg class="ad-name" id="adName" viewBox="0 0 900 220"><text x="450" y="150" text-anchor="middle">Niptara</text></svg>
- <div class="ad-tag" id="adTag">Get paid what the law says you're owed.</div>
- <div class="ad-bars"></div>
- <div class="ad-ui"><button class="pill" id="adSound" data-t="sound">Tap for sound</button><select class="lang ad-lang" aria-label="Language"></select><button class="pill" id="adSkip" data-t="skip">Skip</button></div>
-</div>
-
 <header class="nav" id="top">
  <a class="brand" href="/" aria-label="Niptara home"><img src="/img/logo.svg" alt="" width="34" height="34"><span>Niptara</span></a>
- <nav class="links"><a href="#top" data-t="home">Home</a><a href="#features" data-t="features">Features</a><a href="#story" data-t="how">How it works</a><a href="#faq" data-t="faq">FAQ</a></nav>
- <div class="navr"><select class="lang" aria-label="Language"></select><a class="btn ghost sm" href="/signin" data-t="signin">Sign in</a><a class="btn saff sm" href="/signin?demo=1" data-mag data-t="demo">Try the demo</a></div>
+ <nav class="links"><a href="#who" data-t="who">Who it's for</a><a href="#story" data-t="how">How it works</a><a href="#cases" data-t="cases_n">Real cases</a><a href="#ai" data-t="ai_n">AI</a><a href="#pricing" data-t="pricing">Pricing</a><a href="#faq" data-t="faq">FAQ</a></nav>
+ <div class="navr"><button class="icon-btn" data-gloss aria-label="Glossary (press ?)" title="Glossary (press ?)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 21V5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h7M8 10h5" stroke="currentColor" stroke-width="1.6"/></svg></button><select class="lang" aria-label="Language"></select><a class="btn ghost sm" href="/signin" data-t="signin">Sign in</a><a class="btn saff sm" href="/signin?demo=1" data-t="demo">Try the demo</a></div>
 </header>
 
 <main>
 <section class="hero">
+ <img class="hero-img" src="/img/desk-1.jpg" alt="A supplier's desk: a tax invoice for ₹4,81,440, a red khata, a phone open on a WhatsApp chat with the buyer, coins and a stamp pad." width="1600" height="900">
+ <div class="hero-shade"></div>
  <div class="hero-text">
-  <p class="mono kicker">MSMED Act · Section 15 · 16 · 17 · 18</p>
-  <h1 class="scr" data-t="hero_t">Get paid what the law says you're owed.</h1>
-  <p class="lede" data-t="hero_s">Niptara reads your invoices, starts the legal clock, works out the interest, writes every reminder in your language and builds your government case. Made for India's micro and small businesses.</p>
-  <div class="cta"><a class="btn" href="/signin" data-mag data-t="start">Start free</a><a class="btn ghost" href="#story" data-t="watch">See how it works</a></div>
-  <p class="mono fine">No card needed. Your data stays in your account.</p>
- </div>
- <div class="seal-wrap" id="seal" data-mag>
-  <svg viewBox="0 0 440 440" id="sealSvg" role="img" aria-label="A clock of 120 days after delivery. Move your cursor around it to see the interest owed on ₹4,80,000 on any day.">
-   <defs>
-    <radialGradient id="wax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f2b457"/><stop offset=".6" stop-color="#e39b2d"/><stop offset="1" stop-color="#b8731a"/></radialGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#14302e" flood-opacity=".18"/></filter>
-   </defs>
-   <circle cx="220" cy="220" r="206" fill="#fffdf8" stroke="#e4dccd" filter="url(#soft)"/>
-   <g id="ticks"></g>
-   <path id="arcDue" fill="none" stroke="#2e8b57" stroke-width="10" stroke-linecap="round"/>
-   <path id="arcLate" fill="none" stroke="#c8472f" stroke-width="10" stroke-linecap="round"/>
-   <line id="needle" x1="220" y1="220" x2="220" y2="48" stroke="#14302e" stroke-width="3" stroke-linecap="round"/>
-   <circle cx="220" cy="220" r="96" fill="url(#wax)"/>
-   <circle cx="220" cy="220" r="84" fill="none" stroke="#fff3dc" stroke-opacity=".6" stroke-dasharray="3 5"/>
-   <text x="220" y="196" text-anchor="middle" class="seal-day" id="sealDay">Day 0</text>
-   <text x="220" y="232" text-anchor="middle" class="seal-amt" id="sealAmt">₹0</text>
-   <text x="220" y="256" text-anchor="middle" class="seal-lab" id="sealLab">interest owed</text>
-  </svg>
-  <p class="mono seal-note">₹4,80,000 invoice · 45 agreed days · 18.75% a year · move your cursor round the seal</p>
+  <p class="mono kicker">For Udyam-registered micro and small businesses</p>
+  <h1 data-t="hero_t">Get paid what the law says you're owed.</h1>
+  <p class="lede" data-t="hero_s">Your buyer agreed to 90 days. The law says 45. After that, they owe you 18.75% a year, compounded every month. Niptara works out every rupee, writes the reminder in your buyer's language and builds the government case if they still don't pay.</p>
+  <div class="cta"><a class="btn saff" href="/signin" data-t="start">Start free</a><a class="btn glass" href="/signin?demo=1" data-t="demo_long">Open the sample business</a></div>
+  <p class="mono fine" id="liveLine">Checking the server…</p>
  </div>
 </section>
 
-<section class="stats">
- <div><b data-count="8.1" data-fmt="lakh">₹8.1 lakh cr</b><span data-t="owed">owed to small firms in late payments</span><a class="mono" href="https://www.businesstoday.in/industry/story/rs-81-lakh-crore-stuck-in-dues-msme-growth-hinges-on-dispute-reform-warns-white-paper-518307-2026-02-27" rel="noopener" target="_blank">White paper, Feb 2026</a></div>
- <div><b data-count="256892">2,56,892</b><span data-t="cases">delayed-payment cases filed with the government</span><a class="mono" href="https://www.tribuneindia.com/news/business/msme-bill-could-be-an-ibc-moment-for-delayed-payments-if-implemented-well-crisil-intelligence/" rel="noopener" target="_blank">MSME Samadhaan, Aug 2026</a></div>
- <div><b data-count="20979" data-fmt="cr">₹20,979 cr</b><span>still pending in those cases</span><a class="mono" href="https://www.tribuneindia.com/news/business/msme-bill-could-be-an-ibc-moment-for-delayed-payments-if-implemented-well-crisil-intelligence/" rel="noopener" target="_blank">Same data</a></div>
- <div><b data-count="18.75" data-fmt="pct">18.75%</b><span>legal interest a year, compounded monthly</span><a class="mono" href="https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=64220" rel="noopener" target="_blank">3 × RBI Bank Rate 6.25%</a></div>
-</section>
+<section class="stats" id="stats" aria-label="The problem in numbers"></section>
 
-<section class="story" id="story" aria-label="How a late payment becomes a settlement">
+<section class="story" id="story" aria-label="One invoice, from delivery to payment">
  <div class="stage">
-  <svg id="scene" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A workshop delivers goods by truck to a buyer's tower. A calendar counts the days, interest grows, reminders go out, a case file builds and a settlement seal lands."></svg>
-  <div class="acts" id="acts"></div>
+  <div class="frames">
+   <img src="/img/desk-1.jpg" alt="" class="fr on" data-i="0">
+   <img src="/img/desk-2.jpg" alt="" class="fr" data-i="1" loading="lazy">
+   <img src="/img/desk-3.jpg" alt="" class="fr" data-i="2" loading="lazy">
+   <img src="/img/desk-4.jpg" alt="" class="fr" data-i="3" loading="lazy">
+  </div>
+  <div class="story-shade"></div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+  <div class="clock mono" id="storyClock"></div>
   <div class="progress"><i id="prog"></i></div>
  </div>
 </section>
 
-<section class="features" id="features">
- <h2 class="scr" data-t="f_title">Everything from invoice to settlement</h2>
- <p class="sub">Fixed rules do every rupee and date. The AI reads, writes and explains, and everything it says is checked against your papers first.</p>
- <div class="fgrid" id="fgrid"></div>
-</section>
-
-<section class="calc" id="calc">
- <div class="calc-in card plus">
-  <h2 data-t="calc_t">Try the legal clock</h2>
-  <form id="calcForm" class="cf">
-   <div><label for="cAmt" data-t="amount">Invoice amount (₹)</label><input id="cAmt" inputmode="decimal" value="480000"></div>
-   <div><label for="cDel" data-t="delivered">Delivered on</label><input id="cDel" type="date"></div>
-   <div><label for="cDays" data-t="days">Agreed credit days</label><input id="cDays" inputmode="numeric" value="60" placeholder="blank if no agreement"></div>
-   <button class="btn saff" data-t="calc_b">Work it out</button>
-  </form>
-  <div id="calcOut" class="calc-out" aria-live="polite"></div>
+<section class="who" id="who">
+ <div class="sec-head"><p class="mono kicker">Three seats, one ledger</p><h2 data-t="who_t">Who uses Niptara</h2><p class="sub">The same invoice looks different from each side of the deal. Pick a seat in the sample business to see yours.</p></div>
+ <div class="roles">
+  <article class="card role"><div class="role-top"><span class="tag">Supplier</span><b>Shop owner, accountant</b></div><h3>Recover what you're owed</h3>
+   <ul><li>Read an invoice photo or PDF and start the legal clock</li><li>See interest owed today, per invoice and per buyer</li><li>Send reminders that rise from polite to legal notice</li><li>Share a reply link so the buyer can promise a date or raise a dispute</li><li>Build the MSME ODR claim with the interest annexure</li></ul>
+   <a class="btn sm" href="/signin?demo=1&role=supplier">Open as supplier</a></article>
+  <article class="card role"><div class="role-top"><span class="tag blue">Buyer</span><b>Accounts payable, finance</b></div><h3>Pay MSMEs before it costs you</h3>
+   <ul><li>Upload your payables ledger and see which vendors are MSMEs</li><li>Know the legal due date and the interest building on each bill</li><li>See the 43B(h) amount that can't be deducted this year</li><li>Get the half-yearly MSME-1 return list ready</li><li>Plan a payment calendar for this week and next</li></ul>
+   <a class="btn sm" href="/signin?demo=1&role=buyer">Open as buyer</a></article>
+  <article class="card role"><div class="role-top"><span class="tag green">CA</span><b>Chartered accountant, consultant</b></div><h3>Look after many clients at once</h3>
+   <ul><li>One list of every client's overdue money and interest</li><li>Open any client to see their invoices and next steps</li><li>Tax audit checks for 43B(h) on buyer clients</li><li>Hand a ready case file to a client who wants to file</li><li>Reminders that go out in the client's name</li></ul>
+   <a class="btn sm" href="/signin?demo=1&role=ca">Open as CA</a></article>
  </div>
 </section>
 
-<section class="how" id="how">
- <h2>Where the AI works, and where it doesn't</h2>
- <div class="split">
-  <div class="card plus"><h3>AI does</h3><ul>
-   <li>Reads invoices, orders, challans, Tally exports and WhatsApp chats in Indian languages, and quotes the exact words for every fact it takes.</li>
-   <li>Spots credit terms above 45 days and late objections that don't stop the clock.</li>
-   <li>Writes reminders and notices in 13 languages, with every amount locked.</li>
-   <li>Reads the buyer's reply (a promise, a quality complaint, a part payment) and suggests the next step.</li>
-   <li>Explains your numbers through Munshi, by voice or text.</li></ul></div>
-  <div class="card plus"><h3>Fixed rules do</h3><ul>
-   <li>Acceptance, due dates and the 45-day cap under Sections 2(b) and 15.</li>
-   <li>Section 16 interest, month by month, at three times the RBI Bank Rate.</li>
-   <li>Buyer risk scores from payment history, the same history always giving the same score.</li>
-   <li>TReDS cash-now sums, 43B(h) tax exposure and the MSME-1 list for buyers.</li>
-   <li>The interest annexure in your ODR case.</li></ul></div>
+<section class="live" id="live">
+ <div class="sec-head"><p class="mono kicker">Not a picture</p><h2>The sample ledger, worked out on the server just now</h2><p class="sub">Dates move with today, so the numbers change every day. Every figure below comes from the same rules the app uses.</p></div>
+ <div class="card ledger-wrap"><div class="ledger-top"><b id="lgName">Shreeji Precision Works (sample)</b><span class="mono" id="lgTot"></span></div>
+  <div class="tbl-scroll"><table class="ledger"><thead><tr><th>Invoice</th><th>Buyer</th><th class="r">Amount</th><th>Due</th><th class="r">Late</th><th class="r">Interest</th><th>Next step</th></tr></thead><tbody id="lgBody"><tr><td colspan="7" class="mono">Loading…</td></tr></tbody></table></div>
+ </div>
+</section>
+
+<section class="cases" id="cases">
+ <div class="sec-head"><p class="mono kicker">Courts, not guesses</p><h2 data-t="cases_t">Real cases behind the rules</h2><p class="sub">Each case is as reported by the linked source. Where the source gives the numbers, Niptara's engine works the interest again so you can check it.</p></div>
+ <div class="case-grid" id="caseGrid"></div>
+</section>
+
+<section class="ai" id="ai">
+ <div class="sec-head"><p class="mono kicker" id="aiState">AI status</p><h2>Where the AI works, and where it doesn't</h2><p class="sub">Rupees and dates always come from fixed rules. The AI reads and writes, and everything it says is checked against your own papers before you see it.</p></div>
+ <div class="ai-grid">
+  <div class="card ai-card"><h3>Reads your papers</h3><p>Photo of an invoice, a PDF order, a Tally export or a pasted WhatsApp chat. Each field it picks up must quote the words it came from, or it is dropped.</p><div class="eg mono">"Payment: 90 days from delivery" → agreed 90 days → capped at 45 under Section 15</div></div>
+  <div class="card ai-card"><h3>Writes in your buyer's language</h3><p>Reminders and notices in 13 Indian languages. If the rewrite changes a single amount, rate or date, it is thrown away and the fixed template is used.</p><div class="eg deva">"बिल SPW-118 का भुगतान 105 दिन देर से है। धारा 16 के तहत ब्याज ₹26,211 हो चुका है।"</div></div>
+  <div class="card ai-card"><h3>Reads the buyer's reply</h3><p>A promise, a quality complaint, a part payment or silence. It tells you whether the complaint came in time to stop the clock and what to send next.</p><div class="eg mono">"Material was rejected" on day 40 → too late (must be within 15 days) → clock keeps running</div></div>
+  <div class="card ai-card"><h3>Briefs you each morning</h3><p>Five lines on who to chase, what's at stake and what's due this week, in your language. Munshi answers questions by voice or text, only from your numbers.</p><div class="eg mono">Models: Google Gemini 2.5 Flash, then Groq Llama 3.3 70B if Gemini is busy</div></div>
+ </div>
+ <p class="guard mono">Phone numbers, emails, PAN and bank numbers are masked before any text reaches an AI model.</p>
+</section>
+
+<section class="law" id="law">
+ <div class="sec-head"><p class="mono kicker">The Act, section by section</p><h2>What the law says, and what Niptara does with it</h2></div>
+ <div class="card tbl-scroll"><table class="lawt">
+  <thead><tr><th>Rule</th><th>What it says</th><th>In Niptara</th></tr></thead>
+  <tbody>
+   <tr><td>MSMED Act s.2(b)</td><td>Goods are accepted on delivery unless the buyer objects in writing within 15 days.</td><td>Acceptance date; late objections flagged</td></tr>
+   <tr><td>s.15</td><td>Pay by the agreed date, never more than 45 days after acceptance. No agreement: 15 days.</td><td>Due date with the 45-day cap</td></tr>
+   <tr><td>s.16</td><td>Compound interest with monthly rests at three times the RBI Bank Rate.</td><td>Interest per invoice and per part payment</td></tr>
+   <tr><td>s.17, s.18</td><td>Supplier may recover the amount with interest through the Facilitation Council. New cases go on the MSME ODR portal since 15 Oct 2025.</td><td>Claim text, interest annexure, checklist</td></tr>
+   <tr><td>s.22</td><td>Buyers who file audited accounts must disclose unpaid MSME dues and interest.</td><td>Buyer desk disclosure list</td></tr>
+   <tr><td>s.23</td><td>Interest paid under the Act is not deductible for the buyer's income tax.</td><td>Shown on the buyer desk</td></tr>
+   <tr><td>Income Tax s.43B(h)</td><td>Payments to micro and small suppliers made after the legal due date are allowed only in the year they are paid.</td><td>43B(h) exposure by financial year</td></tr>
+   <tr><td>MSME-1 (MCA)</td><td>Companies report dues to MSMEs over 45 days, every half year.</td><td>Ready list for April and October filings</td></tr>
+   <tr><td>TReDS</td><td>Companies with over ₹250 crore turnover must be on TReDS, where an invoice can be sold for cash.</td><td>Cash now vs waiting, in rupees</td></tr>
+  </tbody></table></div>
+ <p class="fine mono">Bank Rate 6.25% after the RBI policy of Dec 2026, so interest runs at 18.75%. The MSMED (Amendment) Bill 2026 passed both Houses in August 2026; Niptara will switch on its changes once they are notified.</p>
+</section>
+
+<section class="compare" id="compare">
+ <div class="sec-head"><p class="mono kicker">Options today</p><h2>How small businesses chase money now</h2></div>
+ <div class="card tbl-scroll"><table class="cmp">
+  <thead><tr><th></th><th>Niptara</th><th>ODR portal alone</th><th>A lawyer</th><th>Excel and WhatsApp</th></tr></thead>
+  <tbody>
+   <tr><td>Legal due date and interest</td><td class="y">Every invoice, every day</td><td>You work it out</td><td class="y">Yes, per case</td><td class="n">Rarely right</td></tr>
+   <tr><td>Reminders before a case</td><td class="y">4 steps, 13 languages</td><td class="n">No</td><td>A notice, for a fee</td><td>By hand</td></tr>
+   <tr><td>Buyer can answer online</td><td class="y">Reply link</td><td class="n">Only after filing</td><td class="n">No</td><td class="n">No</td></tr>
+   <tr><td>Reads invoices and chats</td><td class="y">Photo, PDF, CSV, chat</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+   <tr><td>Case file</td><td class="y">Claim, annexure, checklist</td><td>You fill the form</td><td class="y">Yes</td><td class="n">No</td></tr>
+   <tr><td>Cost</td><td class="y">Free to start</td><td class="y">Free</td><td class="n">Fees per notice or case</td><td class="y">Free</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="calc" id="calc">
+ <div class="calc-in card">
+  <div class="calc-l">
+   <h2 data-t="calc_t">Try the legal clock on your own invoice</h2>
+   <form id="calcForm" class="cf">
+    <div><label for="cAmt" data-t="amount">Invoice amount (₹)</label><input id="cAmt" inputmode="decimal" value="480000"></div>
+    <div><label for="cDel" data-t="delivered">Delivered on</label><input id="cDel" type="date"></div>
+    <div><label for="cDays" data-t="days">Agreed credit days</label><input id="cDays" inputmode="numeric" value="60" placeholder="blank if no agreement"></div>
+    <button class="btn saff" data-t="calc_b">Work it out</button>
+   </form>
+   <div id="calcOut" class="calc-out" aria-live="polite"></div>
+  </div>
+  <div class="seal-wrap" id="seal">
+   <svg viewBox="0 0 440 440" id="sealSvg" role="img" aria-label="A dial of 120 days after delivery. Drag round it to see the interest owed on ₹4,80,000 on any day.">
+    <circle cx="220" cy="220" r="206" fill="#f1f4ee" stroke="#c6d1c3"/>
+    <g id="ticks"></g>
+    <path id="arcDue" fill="none" stroke="#2e8b57" stroke-width="10" stroke-linecap="round"/>
+    <path id="arcLate" fill="none" stroke="#c8472f" stroke-width="10" stroke-linecap="round"/>
+    <line id="needle" x1="220" y1="220" x2="220" y2="48" stroke="#0f2d28" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="220" cy="220" r="96" fill="#0f2d28"/>
+    <text x="220" y="196" text-anchor="middle" class="seal-day" id="sealDay">Day 0</text>
+    <text x="220" y="232" text-anchor="middle" class="seal-amt" id="sealAmt">₹0</text>
+    <text x="220" y="256" text-anchor="middle" class="seal-lab" id="sealLab">interest owed</text>
+   </svg>
+   <p class="mono seal-note">₹4,80,000 · 45 agreed days · 18.75% a year · drag round the dial</p>
+  </div>
+ </div>
+</section>
+
+<section class="pricing" id="pricing">
+ <div class="sec-head"><p class="mono kicker">Planned pricing</p><h2>Free while we test with real businesses</h2><p class="sub">Nothing is charged today. These are the plans we intend to offer after the pilot.</p></div>
+ <div class="plans">
+  <div class="card plan"><h3>Micro</h3><b class="price">₹0</b><p>Up to 25 invoices a month, reminders, interest, one buyer reply link at a time.</p></div>
+  <div class="card plan hi"><h3>Small</h3><b class="price">₹499<small>/month</small></b><p>Unlimited invoices, AI reading of photos and PDFs, ODR case files, TReDS comparison.</p></div>
+  <div class="card plan"><h3>CA and buyers</h3><b class="price">₹1,999<small>/month</small></b><p>Many clients or a full payables ledger, 43B(h) and MSME-1 reports.</p></div>
  </div>
 </section>
 
 <section class="faq" id="faq">
- <h2 data-t="faq">FAQ</h2>
+ <div class="sec-head"><h2 data-t="faq">FAQ</h2></div>
  <div id="faqList"></div>
 </section>
 </main>
 
 <footer class="foot">
- <div><b>Niptara</b> · settlement, in Hindi and Marathi. Built by team Mariners for FirstCheq.</div>
- <div class="mono">Not legal advice. Check the numbers with your CA before filing. <a href="/guide">User guide</a> · <a href="/status">Status</a></div>
+ <div><b>Niptara</b> (निपटारा, "settlement"). Built by team Mariners for FirstCheq Build with AI.</div>
+ <div class="mono">Not legal advice. Check the numbers with your CA before filing. <a href="/guide">User guide</a> · <a href="/glossary">Glossary</a> · <a href="/status">Status</a></div>
 </footer>
-<script src="/js/i18n.js?v=1"></script><script src="/js/common.js?v=1"></script><script src="/js/ad.js?v=1"></script><script src="/js/landing.js?v=1"></script>
+<script src="/js/i18n.js?v=2"></script><script src="/js/common.js?v=2"></script><script src="/js/glossary.js?v=2"></script><script src="/js/landing.js?v=2"></script>
 </body>
 </html>

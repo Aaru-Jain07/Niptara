@@ -45,15 +45,25 @@ Add them in Vercel → Settings → Environment Variables, then **redeploy**. `/
 
 ## Judge's 5-minute tour
 
-1. Open the site. Watch the 20-second intro (or skip), then move your cursor round the **settlement seal**: each day shows the real interest on ₹4,80,000.
-2. Scroll the six acts: delivery, the clock, interest, chasing, the case, settlement.
-3. **Try the legal clock**: change the credit days to 90 and see the law cap it at 45.
-4. **Try the demo** → the overview counts up what's owed. Follow the tour.
-5. **Invoices → Read a document → Use a sample**: the purchase order says 90 days; Niptara flags the 45-day cap and quotes every value.
-6. **Recover**: pick Orion's oldest invoice, choose Hindi or Tamil, **Write it**, then **Build the ODR case** and download it.
-7. **Read the buyer's reply**: paste "40 brackets rejected for quality". MetroBuild objected 24 days after delivery, so Niptara says the clock kept running.
-8. **Buyer desk → Check the ledger**: the 43B(h) deduction at risk and the MSME-1 list.
-9. Ask **Munshi** "Who should I chase first?", by voice or text.
+1. Open the site. The hero and the scroll story are photographs of one supplier's desk (rendered in Blender): the invoice, the WhatsApp chat in Hindi, the stamp, the paid invoice. The day counter on the story shows the real interest on ₹4,80,000.
+2. Scroll on: the **live sample ledger** is worked out on the server as you load it; **Real cases** shows seven reported court cases with sources, and the engine re-works the interest in one of them.
+3. **Try the legal clock**: change the credit days to 90 and watch the law cap it at 45. Drag round the dial.
+4. **Open as supplier** (or Try the demo). A **Guided path** opens at the bottom left: seven real tasks across three seats. Each step ticks only when the saved workspace shows it happened.
+5. Supplier: **Invoices → Read a document → Use a sample** (or a photo/PDF when the Gemini key is set), then **Add as invoice**.
+6. **Recover**: write a reminder in Hindi or Tamil, mark it sent, **Make a reply link**, open it as the buyer and answer, then **Check for answers**. Build the **ODR case** for Orion's oldest invoice.
+7. Switch the **seat** (top bar) to **Buyer**: Payables shows the 43B(h) deduction at risk and the MSME-1 list; the Pay calendar lays out what's due this week.
+8. Switch to **CA**: one list of three clients with their overdue money and tax exposure; open one to work on its books.
+9. Press **?** anywhere for the glossary (37 terms), or ask **Munshi** "Who should I chase first?" by voice or text.
+
+## What's real
+
+| Shown | Source |
+|---|---|
+| ₹8.1 lakh crore stuck in delayed payments | [White paper via Business Today, Feb 2026](https://www.businesstoday.in/industry/story/rs-81-lakh-crore-stuck-in-dues-msme-growth-hinges-on-dispute-reform-warns-white-paper-518307-2026-02-27) |
+| 2,56,892 Samadhaan cases, ₹55,244 crore; ₹20,979 crore pending | [Samadhaan data to 14 Aug 2026, via Tribune](https://www.tribuneindia.com/news/business/msme-bill-could-be-an-ibc-moment-for-delayed-payments-if-implemented-well-crisil-intelligence/) |
+| Bank Rate 6.25%, interest 18.75% | [RBI policy, Dec 2026](https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=64220) |
+| Aibak Electric (J&K HC), IHBAS v MI2C (Delhi HC), SRK Metals (Gauhati HC), TN Cements (SC), Silpi, Mahakali Foods, Sonali Power | Linked from each case card in `niptara/cases.py` and on the site |
+| Sample businesses (Shreeji Precision Works, Orion Autoparts, Joshi & Associates) | Made up for the demo and labelled as samples. Dates move with today. |
 
 ## How it works
 
@@ -123,16 +133,20 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 | Area | What you get |
 |---|---|
-| Landing | 20-second drawn intro with a live WebAudio score (starts muted), settlement-seal clock that follows the cursor, six-act scroll story, live calculator on the real engine, 13 languages |
-| Sign-in | Living backdrop of invoices and coins that reacts to the cursor and to typing; password eye, Caps Lock warning, strength meter; one-click demo |
-| Command centre | Overview with count-ups and ageing bars, invoices with filters and search, invoice detail with the legal timeline and payments, buyer score rings, recovery ladder, reply reader, ODR case with Word download, TReDS comparison, buyer desk, settings with category worked out, alerts bell with device notifications, first-run tour, soft tonal sounds |
+| Landing | Photoreal desk renders as hero and a four-shot scroll story with a live interest counter, sourced numbers, three seats, live sample ledger from the server, seven real court cases, where the AI works and where it doesn't, the Act section by section, comparison with today's options, live calculator and interest dial, planned pricing, FAQ, 13 languages |
+| Sign-in | Photo backdrop; choose supplier, buyer or CA when you sign up; password eye, Caps Lock warning, strength meter; demo in any seat |
+| Seats | **Supplier**: invoices, recovery, reply links, ODR case, cash now. **Buyer**: MSME payables, 43B(h), MSME-1, pay calendar. **CA**: client list, open any client's books, tax audit check |
+| Guided path | Seven steps across the three seats; each ticks from the saved workspace, never from a click count; tap a step to jump there |
+| Buyer reply link | `/respond?id=…`: the buyer promises a date, says paid (UTR), raises a dispute or asks a question; answers return to the invoice with their date |
+| Glossary | 37 plain-language terms with where each shows up in the app; book icon, `?` key, `/glossary` |
+| Command centre | Overview with count-ups and ageing bars, invoices with filters and search, invoice detail with the legal timeline and payments, buyer score rings, recovery ladder, reply reader, ODR case with Word download, TReDS comparison, AI morning brief, money-in forecast by week, Udyam-date and 3-year limitation warnings, Law & cases view, photo/PDF reading, settings with category worked out, alerts bell with device notifications, AI on/off indicator, soft tonal sounds |
 | Munshi | Robot helper in every screen, voice (Chrome, Edge) or text in 13 languages, answers from your numbers |
 
 ## Honest capability matrix
 
 | Works now | Needs a key | Not yet |
 |---|---|---|
-| Law engine, interest, 43B(h), MSME-1, buyer risk, TReDS sums, ODR pack, templates in English, Hindi and Marathi, CSV import, demo | AI reading of chats and other languages, AI rewording in 10 more languages, Munshi's AI answers, saved accounts | Reading photos and PDFs (paste the text for now), automatic WhatsApp sending (paid API; messages open in your own WhatsApp), official Udyam and GST checks (need a company account with API Setu), live TReDS quotes, password reset by email |
+| Law engine, interest, 43B(h), MSME-1, buyer risk, TReDS sums, ODR pack, templates in English, Hindi and Marathi, CSV import, three seats, guided path, glossary, real cases, demo | Reading photos and PDFs, AI reading of chats and other languages, AI rewording in 10 more languages, AI brief and Munshi answers, saved accounts, reply links the buyer opens on their own phone (same-device preview works without keys) | automatic WhatsApp sending (paid API; messages open in your own WhatsApp), official Udyam and GST checks (need a company account with API Setu), live TReDS quotes, password reset by email |
 
 What is not proven yet: the AI has not been tested on a large set of real invoices; no real supplier has used Niptara end to end; the interest method for broken months and part payments should be confirmed by a CA.
 

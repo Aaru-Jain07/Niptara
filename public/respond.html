@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment reply · Niptara</title><meta name="theme-color" content="#e4ebe3"><meta name="robots" content="noindex">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=2">
+<style>
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.top .brand{display:flex;gap:8px;align-items:center;font-weight:700;text-decoration:none}
+.top select{width:auto;min-height:36px}
+.inv{padding:20px}.inv h1{font-size:24px;margin:4px 0 4px}.inv .from{color:var(--ink2)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.nums div{background:var(--paper);border-radius:12px;padding:12px}.nums span{display:block;font-size:13px;color:var(--ink2)}.nums b{font-size:20px}.nums .red b{color:var(--red)}
+.law{font-size:14px;color:var(--ink2);background:var(--paper2);border-radius:12px;padding:12px 14px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0 12px}.opts button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:14px 10px;cursor:pointer;font-weight:600;text-align:left}.opts button small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}.opts button.on{border-color:var(--saff);background:#fbead0}
+.fl{display:grid;gap:12px;margin-top:6px}.hidden{display:none}
+.ok{padding:22px;text-align:center}.ok h2{font-size:24px;margin-bottom:6px}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div class="top"><a class="brand" href="/"><img src="/img/logo.svg" width="28" height="28" alt=""><span>Niptara</span></a><select class="lang" aria-label="Language"></select></div>
+ <div id="box"><p class="mono">Opening the invoice…</p></div>
+ <p class="note">This page was sent by your supplier through Niptara. Your answer goes only to them, with today's date. Niptara does not collect payments.</p>
+</main>
+<script src="/js/i18n.js?v=2"></script><script src="/js/common.js?v=2"></script>
+<script>
+{
+const {$,api,store,inr,fdate,esc,toast}=NT;document.querySelectorAll('select.lang').forEach(NT.langSelect);NT.apply();
+const id=new URLSearchParams(location.search).get('id')||'';const local=id.startsWith('local-');
+async function get(){if(local){const r=store.get('share:'+id);if(!r)throw new Error('This preview link only opens on the device that made it.');return r}return api('share/'+encodeURIComponent(id))}
+async function put(a){if(local){const r=store.get('share:'+id);a.at=Date.now()/1000;r.answers.push(a);store.set('share:'+id,r);return}return api('share/'+encodeURIComponent(id)+'/answer',a)}
+let kind='';
+get().then(r=>{const s=r.snapshot;const late=s.days_late>0;
+ $('#box').innerHTML=`<section class="card inv"><div class="mono" style="color:var(--mute)">Invoice ${esc(s.number)}</div><h1>${esc(s.seller)} is asking about payment</h1><p class="from">To ${esc(s.buyer)}${local?' · preview on this device':''}</p>
+ <div class="nums"><div><span>Invoice amount</span><b>${inr(s.amount)}</b></div><div><span>Still unpaid</span><b>${inr(s.outstanding)}</b></div><div class="${late?'red':''}"><span>Due date under the law</span><b>${fdate(s.due_on)}</b></div><div class="${late?'red':''}"><span>${late?s.days_late+' days late · interest so far':'Interest so far'}</span><b>${inr(s.interest)}</b></div></div>
+ <p class="law">${esc(s.seller)} is a ${esc(s.category||'micro')} enterprise${s.udyam?' (Udyam '+esc(s.udyam)+')':''}. Under Sections 15 and 16 of the MSMED Act, payment is due within 45 days of acceptance at most, and late payment carries compound interest at ${s.rate}% a year with monthly rests. ${late?'The total claim today is <b>'+inr(s.total_claim)+'</b>.':''}</p>
+ <h2 style="font-size:19px;margin-top:18px">Your answer</h2>
+ <div class="opts"><button data-k="promise">I will pay on a date<small>Give the date</small></button><button data-k="paid">Already paid<small>Give the UTR</small></button><button data-k="dispute">There is a problem<small>Quality, quantity or price</small></button><button data-k="question">I have a question<small>Ask the supplier</small></button></div>
+ <form id="f" class="fl hidden"><div><label for="nm">Your name and company</label><input id="nm" autocomplete="name" required></div>
+  <div id="dRow"><label for="dt" id="dtl">Date</label><input id="dt" type="date"></div><div id="uRow"><label for="utr">UTR / transaction reference</label><input id="utr" maxlength="40"></div>
+  <div><label for="nt" id="ntl">Note</label><textarea id="nt" rows="3" maxlength="600"></textarea><div class="hint" id="dh" style="font-size:13px;color:var(--mute)"></div></div>
+  <button class="btn saff">Send to ${esc(s.seller)}</button></form></section>`;
+ document.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.k;document.querySelectorAll('.opts button').forEach(x=>x.classList.toggle('on',x===b));const f=$('#f');f.classList.remove('hidden');
+  $('#dRow').classList.toggle('hidden',!(kind==='promise'||kind==='paid'));$('#uRow').classList.toggle('hidden',kind!=='paid');$('#dtl').textContent=kind==='paid'?'Date paid':'Date you will pay';
+  $('#ntl').textContent=kind==='dispute'?'What is wrong?':kind==='question'?'Your question':'Note (optional)';
+  $('#dh').textContent=kind==='dispute'?'Under Section 2(b), an objection stops the clock only if it was made in writing within 15 days of delivery. Your supplier will see the date you send this.':'';$('#nm').focus()}));
+ $('#f').addEventListener('submit',async e=>{e.preventDefault();const a={kind,name:$('#nm').value.trim(),date:$('#dt').value,utr:$('#utr').value.trim(),note:$('#nt').value.trim()};
+  if(!a.name)return toast('Add your name');if(kind==='promise'&&!a.date)return toast('Choose the date you will pay');if(kind==='paid'&&!a.utr)return toast('Add the UTR so the supplier can match it');if((kind==='dispute'||kind==='question')&&!a.note)return toast('Write a line about it');
+  try{await put(a);$('#box').innerHTML=`<section class="card ok"><h2>Sent to ${esc(s.seller)}</h2><p>They will see your answer with today's date.${kind==='promise'?' Paying by '+fdate(a.date)+' stops further interest from that day.':''}</p>${local?'<p class="hint">Go back to the supplier view and press Check for answers.</p>':''}</section>`}catch(err){toast(err.message)}})
+}).catch(e=>{$('#box').innerHTML=`<section class="card inv"><h1>This link can't be opened</h1><p>${esc(e.message)}</p></section>`});
+}
+</script>
+</body>
+</html>
