@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fbf7ef"/><stop offset="1" stop-color="#f3e6cf"/></linearGradient>
+<style>.n{font:700 92px 'Space Grotesk',Arial,sans-serif;fill:transparent;stroke:#14302e;stroke-width:2.5;stroke-dasharray:900;stroke-dashoffset:900;animation:d 3s ease forwards,f 1s 2.6s forwards}
+@keyframes d{to{stroke-dashoffset:0}}@keyframes f{to{fill:#14302e}}.t{font:22px 'IBM Plex Mono',monospace;fill:#3f5a57;opacity:0;animation:o 1s 2.8s forwards}@keyframes o{to{opacity:1}}
+.c{animation:s 6s linear infinite;transform-origin:1010px 150px}@keyframes s{to{transform:rotate(360deg)}}
+.b{animation:w 3s ease-in-out infinite alternate}@keyframes w{from{width:40px}to{width:330px}}</style></defs>
+<rect width="1200" height="300" rx="24" fill="url(#g)"/>
+<text x="70" y="150" class="n">Niptara</text>
+<text x="74" y="200" class="t">get paid what the law says you're owed</text>
+<rect x="74" y="230" width="330" height="12" rx="6" fill="#e4dccd"/><rect x="74" y="230" width="40" height="12" rx="6" fill="#c8472f" class="b"/>
+<g><circle cx="1010" cy="150" r="96" fill="#e39b2d"/><circle cx="1010" cy="150" r="80" fill="none" stroke="#fff3dc" stroke-width="3" stroke-dasharray="4 7" class="c"/>
+<text x="1010" y="146" text-anchor="middle" font-family="Noto Sans Devanagari,Arial" font-weight="700" font-size="34" fill="#14302e">निपटारा</text>
+<text x="1010" y="178" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="#14302e">SETTLED · PAID IN FULL</text></g>
+</svg>

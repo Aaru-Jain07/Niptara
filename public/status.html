@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Status · Niptara</title><link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/base.css?v=1">
+<style>main{max-width:720px;margin:0 auto;padding:30px 18px}h1{font-size:34px;margin:16px 0}.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.row b{font-weight:600}.row span{text-align:end}</style></head>
+<body><main><a class="btn ghost sm" href="/">← Home</a><h1>System status</h1><p style="color:var(--ink2)">Checks each part of Niptara live. It takes a few seconds because it asks each AI model once.</p><div id="s"><p class="mono">Checking…</p></div></main>
+<script>
+fetch('/api/selftest').then(r=>r.json()).then(j=>{const rows=[['Law engine',j.engine],['Bank Rate used',j.bank_rate+'% (interest '+(j.bank_rate*3)+'%)'],['Database',j.store],['Gemini',j.ai&&j.ai.gemini],['Groq (backup)',j.ai&&j.ai.groq],['Sign-in secret',j.secret],['Version',j.version]];
+document.getElementById('s').innerHTML=rows.map(([a,b])=>`<div class="row"><b>${a}</b><span class="mono">${String(b??'').replace(/[<>&]/g,'')}</span></div>`).join('')}).catch(e=>{document.getElementById('s').textContent='Could not reach the server.'});
+</script></body></html>
