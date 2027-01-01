@@ -1,4 +1,4 @@
-:root{--paper:#eaf1fb;--paper2:#dde7f6;--ink:#15244a;--ink2:#3c4b6e;--mute:#65739a;--line:#c9d6ea;--saff:#f2a93b;--saff2:#f6d7a0;--green:#1f9d6a;--green2:#d7eee0;--red:#d1495b;--red2:#f6dcd5;--blue:#2f5fb3;--card:#f8fbff;--shadow:0 10px 30px -12px rgba(21,36,74,.22);
+:root{--paper:#f6f0e4;--paper2:#ece3d2;--ink:#10343b;--ink2:#3b5558;--mute:#6b7c78;--line:#ddd2bd;--saff:#f2a93b;--saff2:#f6d7a0;--green:#1f9d6a;--green2:#d7eee0;--red:#d1495b;--red2:#f6dcd5;--blue:#1b6f73;--card:#fffcf6;--shadow:0 10px 30px -12px rgba(16,52,59,.22);
 --disp:"Space Grotesk","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Gujarati","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gurmukhi","Noto Sans Oriya","Noto Nastaliq Urdu",system-ui,sans-serif;
 --mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative}
 .card.plus::before,.card.plus::after{content:"+";position:absolute;font:500 14px var(--mono);color:var(--saff);line-height:1}
 .card.plus::before{top:6px;left:9px}.card.plus::after{bottom:6px;right:9px}
-input,select,textarea{background:#f9fbf7;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+input,select,textarea{background:#fffdf8;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--saff);box-shadow:0 0 0 3px rgba(242,169,59,.25)}
 label{font-size:14px;color:var(--ink2);display:block;margin:0 0 4px}
 :focus-visible{outline:3px solid var(--saff);outline-offset:2px}
@@ -33,7 +33,7 @@ label{font-size:14px;color:var(--ink2);display:block;margin:0 0 4px}
 .munshi-fab svg{width:46px;height:46px}
 .munshi-fab .bubble{position:absolute;right:72px;bottom:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;white-space:nowrap;box-shadow:var(--shadow);opacity:0;transform:translateY(6px);transition:.3s;pointer-events:none}
 .munshi-fab.hello .bubble{opacity:1;transform:none}
-.munshi{position:fixed;right:18px;bottom:92px;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));z-index:81;display:none;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(21,36,74,.4)}
+.munshi{position:fixed;right:18px;bottom:92px;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));z-index:81;display:none;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(16,52,59,.4)}
 .munshi.on{display:flex}
 .munshi header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--paper2)}
 .munshi header b{font-size:16px}

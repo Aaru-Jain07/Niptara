@@ -38,7 +38,19 @@ function Clip(cv,src){const v=document.createElement('video');v.muted=true;v.pla
  function draw(){raf=0;if(!ok||!v.duration)return;const tg=p*(v.duration-0.05);t+=(tg-t)*0.12;if(Math.abs(v.currentTime-t)>1/30)v.currentTime=t;const W=cv.width,H=cv.height,k=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;ctx.drawImage(v,(W-w)/2,(H-h)/2,w,h);if(Math.abs(tg-t)>0.01)kick()}
  function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}v.addEventListener('seeked',kick);addEventListener('resize',size);size();return {set(o){if(o.p!=null){p=o.p;kick()}}}}
 let town=null;function fallback(){try{town=NT3D.create($('#town'))}catch(e){console.warn(e);document.body.classList.add('no3d')}}
+/* the real town: Overture building outlines and heights over Esri satellite, lit by the sun where it stands right now (realtown.js).
+   The Blender frames stay as the fallback if the building data can't load. */
+const SHOTS=[{area:'bhiwandi',cx:0,cy:-30,yaw:-0.45,pitch:0.78,scale:0.95},{area:'bhiwandi',cx:4,cy:-73,yaw:-0.2,pitch:0.66,scale:2.3},{area:'bhiwandi',cx:60,cy:-10,yaw:0.35,pitch:0.82,scale:1.35},
+ {area:'thane',cx:360,cy:110,yaw:-0.6,pitch:0.58,scale:1.45},{area:'thane',cx:410,cy:140,yaw:0.25,pitch:0.52,scale:2.5},{area:'belapur',cx:6,cy:12,yaw:-0.3,pitch:0.74,scale:1.5},{area:'bhiwandi',cx:4,cy:-73,yaw:0.55,pitch:0.8,scale:1.25}];
+const PLACE={bhiwandi:'Bhiwandi',thane:'Ghodbunder Road, Thane',belapur:'CBD Belapur, Navi Mumbai'};
+let real=null,lastShot=-1;
+function startReal(){return fetch('/data/town.json?v=4').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(town&&town.stop)town.stop();
+ real=NTREAL.create($('#town'),d,{pins:[{area:'bhiwandi',x:4,y:-73,z:26,label:'Supplier’s workshop (sample firm)'},{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'},{area:'belapur',x:6,y:12,z:30,label:'CBD Belapur',color:'#1f9d6a'}],
+  onSun:(S,area)=>{const el=Math.round(S.el*180/Math.PI);const now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const t=`${PLACE[area]} · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;const h=$('#hLive');if(h&&h.dataset.t!==t){h.dataset.t=t;h.textContent=t+(WX?' · '+WX:'')}}});
+ document.body.classList.add('realtown');town={set(o){const i=Math.min(6,Math.round(o.p*6));if(i!==lastShot){lastShot=i;real.go(SHOTS[i])}}};draw()}).catch(e=>{console.warn('real town',e)})}
+let WX='';fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&longitude=73.0631&current=temperature_2m,weather_code&timezone=Asia%2FKolkata').then(r=>r.json()).then(d=>{const c=d.current;if(c)WX=Math.round(c.temperature_2m)+'°C'}).catch(()=>{});
 try{town=Frames($('#town'),60)}catch(e){fallback()}
+if(window.NTREAL)startReal();
 {const tall=innerHeight>innerWidth,src='/video/town-'+(tall?'tall':'wide')+'.mp4';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){if(town&&town.stop)town.stop();const c=Clip($('#town'),src);town=c;draw()}}).catch(()=>{})}
 const S=$('#story'),acts=$$('.act'),dock=$$('#dock button');const DAYS=[0,0,45,46,60,76,91];const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 let cur=-1,tk=false;

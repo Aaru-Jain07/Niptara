@@ -6,14 +6,14 @@ const qs=new URLSearchParams(location.search);let role=qs.get('role');
 const today=new Date(),iso=d=>NT.iso(d),ago=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return iso(d)};
 const ic={
  owed:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fdf1de"/><path d="M15 18h18M15 24h18M20 18c8 0 8 12 0 12l9 8" fill="none" stroke="#c27a12" stroke-width="3" stroke-linecap="round"/></svg>',
- pay:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e3ebf8"/><rect x="11" y="16" width="26" height="17" rx="3" fill="none" stroke="#2f5fb3" stroke-width="3"/><path d="M11 22h26" stroke="#2f5fb3" stroke-width="3"/></svg>',
+ pay:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e3ebf8"/><rect x="11" y="16" width="26" height="17" rx="3" fill="none" stroke="#1b6f73" stroke-width="3"/><path d="M11 22h26" stroke="#1b6f73" stroke-width="3"/></svg>',
  ca:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e6f4ee"/><path d="M15 14h14l5 5v16H15z" fill="none" stroke="#1f9d6a" stroke-width="3" stroke-linejoin="round"/><path d="M19 24h10M19 29h8" stroke="#1f9d6a" stroke-width="3" stroke-linecap="round"/></svg>',
  late:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fbe8eb"/><circle cx="24" cy="25" r="11" fill="none" stroke="#d1495b" stroke-width="3"/><path d="M24 19v6l4 3" stroke="#d1495b" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
  ahead:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e6f4ee"/><path d="M16 25l6 6 11-13" fill="none" stroke="#1f9d6a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  dispute:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fdf1de"/><path d="M24 14l11 20H13z" fill="none" stroke="#c27a12" stroke-width="3" stroke-linejoin="round"/><path d="M24 22v5M24 30v1" stroke="#c27a12" stroke-width="3" stroke-linecap="round"/></svg>',
  yes:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e6f4ee"/><path d="M16 25l6 6 11-13" fill="none" stroke="#1f9d6a" stroke-width="3.5" stroke-linecap="round"/></svg>',
  no:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fbe8eb"/><path d="M17 17l14 14M31 17L17 31" stroke="#d1495b" stroke-width="3.5" stroke-linecap="round"/></svg>',
- maybe:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e3ebf8"/><path d="M19 19a5 5 0 1 1 7 5c-2 1-2 2-2 4M24 33v1" fill="none" stroke="#2f5fb3" stroke-width="3" stroke-linecap="round"/></svg>'};
+ maybe:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e3ebf8"/><path d="M19 19a5 5 0 1 1 7 5c-2 1-2 2-2 4M24 33v1" fill="none" stroke="#1b6f73" stroke-width="3" stroke-linecap="round"/></svg>'};
 const BG={supplier:'/img/town/f010.jpg',buyer:'/img/town/f030.jpg',ca:'/img/town/f050.jpg',none:'/img/town/f000.jpg'};
 const A={};let i=0;
 const FLOWS={
