@@ -10,7 +10,7 @@ a3:"Interest grows.",a3s:"Three times the RBI Bank Rate, compounded every month.
 a4:"Niptara chases.",a4s:"Polite, then firm, then a legal notice, each in the buyer's language, each with the right numbers.",
 a5:"The case is ready.",a5s:"Claim, interest sheet and checklist for the MSME ODR portal, where every new case now goes.",
 a6:"Settled.",a6s:"Niptara means settlement. Principal plus interest, back in your account.",
-f_title:"Everything from invoice to settlement",calc_t:"Try the legal clock on your own invoice",amount:"Invoice amount (₹)",delivered:"Delivered on",days:"Agreed credit days",calc_b:"Work it out",
+f_title:"Everything from invoice to settlement",calc_t:"Is your invoice late? Work it out.",amount:"Invoice amount (₹)",delivered:"Delivered on",days:"Agreed credit days",calc_b:"Work it out",
 overview:"Overview",invoices:"Invoices",buyers:"Buyers",recover:"Recover",cash:"Cash now",desk:"Buyer desk",settings:"Settings",
 open:"Open",overdue:"Overdue",interest:"Interest owed",claim:"Total claim",next_steps:"What to do today",add:"Add invoice",read_doc:"Read a document",
 ask:"Ask Munshi",ask_ph:"Ask about your money, in any language",hello:"Namaste! I'm Munshi. Ask me who owes you what.",

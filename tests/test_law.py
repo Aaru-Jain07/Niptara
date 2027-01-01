@@ -152,7 +152,8 @@ class App(unittest.TestCase):
 
     def test_reply_rules(self):
         r = app.read_reply('Sir 40 pcs rejected due to quality issue, will pay balance next week', {'acceptance_note': 'objection came after 15 days, so it does not stop the clock', 'days_late': 20})
-        self.assertEqual(r['kind'], 'promise to pay')
+        self.assertEqual(r['kind'], 'quality dispute')
+        self.assertIn('15', r['next'])
 
     def test_auth_token(self):
         t = app.sign('a@b.in')
@@ -201,3 +202,36 @@ class V2(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class V3(unittest.TestCase):
+    def test_plan_orders_late_money_first(self):
+        from niptara import advise
+        ws = demo.workspace()
+        p = advise.plan(ws, app.compute(ws))
+        self.assertEqual(p['buyers'][0]['buyer'], 'Orion Autoparts Ltd')
+        self.assertTrue(any(s['now'] for s in p['buyers'][0]['steps']))
+
+    def test_settle_instalments_add_up(self):
+        from niptara import advise
+        ws = demo.workspace()
+        r = advise.settle(ws, 'inv1', 'instalments', 3)
+        self.assertEqual(len(r['schedule']), 3)
+        self.assertGreater(r['total'], r['full_claim'])          # interest keeps running on the unpaid part
+        w = advise.settle(ws, 'inv1', 'waive', waive_pct=50)
+        self.assertAlmostEqual(w['given_up'], r['interest'] / 2, delta=1)
+
+    def test_paycash_stays_within_cash(self):
+        from niptara import advise
+        chk = app.buyer_check(demo.ledger_csv())
+        r = advise.paycash(chk, 800000)
+        self.assertLessEqual(sum(x['amount'] for x in r['pay']), 800000)
+        self.assertTrue(all(x['covered'] for x in r['pay']))
+
+    def test_client_note_numbers(self):
+        from niptara import advise
+        ca = demo.workspace(role='ca')
+        buyer = next(c for c in ca['clients'] if c['type'] == 'buyer')
+        chk = app.buyer_check(buyer['workspace']['ledger'])
+        n = advise.client_note(buyer, check=chk)
+        self.assertIn(words.inr(chk['this_year']['disallowed']), n['text'])

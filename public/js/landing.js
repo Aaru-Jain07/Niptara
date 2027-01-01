@@ -17,6 +17,42 @@ function interest(late){if(late<=0)return 0;const m=Math.floor(late/30.4375),res
  svg.addEventListener('pointerleave',()=>{target=75});
  (function loop(){cur+=(target-cur)*.12;draw(cur);requestAnimationFrame(loop)})();
 })();
+/* ---------- the 3D town story: one invoice, six acts, a question each ---------- */
+const P=481440,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.4375);return P*(Math.pow(1+RED/12,m)*(1+RED*(late-m*30.4375)/365)-1)};
+let town=null;try{town=NT3D.create($('#town'))}catch(e){console.warn(e);document.body.classList.add('no3d')}
+const S=$('#story'),acts=$$('.act'),dock=$$('#dock button');const DAYS=[0,0,45,46,60,76,91];const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+let cur=-1,tk=false;
+function draw(){tk=false;const r=S.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));$('#prog').style.width=(p*100)+'%';
+ const f=p*6,i=Math.min(6,Math.round(f)),k=Math.min(5,Math.floor(f)),u=f-k,day=Math.round(DAYS[k]+(DAYS[k+1]-DAYS[k])*u),late=Math.max(0,day-45),owed=late2int(late);
+ $('#hDay').textContent=day;$('#hInt').textContent=inr(owed);$('#hInt').classList.toggle('red',late>0);
+ if(town)town.set({p,day,late});
+ if(i!==cur){cur=i;acts.forEach(a=>a.classList.toggle('on',+a.dataset.i===i));dock.forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
+ $('#mInt').textContent=inr(owed);$('#mBar').style.width=Math.min(100,owed/12000*100)+'%';$('#mNote').textContent=late?`${late} days late. It grows by about ${inr(P*RED/365)} a day, and the rate compounds every month.`:'Not late yet. Interest starts the day after the due date.';
+ const tl=clamp((f-4.6)/0.9);$$('#odrTicks li').forEach((li,j)=>li.classList.toggle('ok',tl*6>j+.2));
+ const ri=late2int(46);$('#rInt').textContent=inr(ri);$('#rTot').textContent=inr(P+ri)}
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(draw)}},{passive:true});addEventListener('resize',draw);draw();
+dock.forEach(b=>b.addEventListener('click',()=>{const r=S.getBoundingClientRect(),top=scrollY+r.top;scrollTo({top:top+(+b.dataset.i/6)*(r.height-innerHeight)+2,behavior:'smooth'})}));
+$('#objLate').addEventListener('change',e=>{const on=e.target.checked;$('#objOut').textContent=on?'Day 20 is after the 15-day window, so the complaint does not stop the clock. Still accepted on 4 Aug.':'No written objection within 15 days. Accepted on 4 Aug.';$('#objOut').classList.toggle('bad',on);$('#acStamp').textContent=on?'ACCEPTED · OBJECTION TOO LATE':'ACCEPTED ON DELIVERY'});
+$('#agDays').addEventListener('input',e=>{const d=+e.target.value,law=d===0?15:Math.min(d,45);$('#agN').textContent=d===0?'none':d;$('#agSays').textContent=d===0?'Nothing written':'Day '+d;$('#agLaw').textContent='Day '+law;
+ $('#agOut').textContent=d===0?'No written agreement, so payment is due in 15 days.':d>45?`Capped at 45 days. Interest starts on day 46, not day ${d+1}.`:`${d} days is within the limit. Interest starts on day ${d+1}.`;$('#agOut').classList.toggle('bad',d>45)});
+/* the real reminder, from the server, in the buyer's language */
+let DEMO=null;const demoP=api('demo').then(r=>{DEMO=r;return r});
+async function phone(l){$('#phMsg').textContent='Writing…';try{const d=await demoP;const r=await api('draft',{workspace:d.workspace,invoice:'inv1',stage:'firm',lang:l});$('#phMsg').textContent=r.text;$('#phBy').textContent=r.by==='ai'?'Written by AI, every number checked':(r.note||'Fixed template, numbers from the engine')}catch(e){$('#phMsg').textContent=e.message}}
+$$('#phLang button').forEach(b=>b.addEventListener('click',()=>{$$('#phLang button').forEach(x=>x.classList.toggle('on',x===b));phone(b.dataset.l)}));phone('en');
+/* try it: the buyer's reply */
+$$('#rpTry button').forEach(b=>b.addEventListener('click',()=>{$('#rpIn').value=b.textContent;$('#rpGo').click()}));
+$('#rpGo').addEventListener('click',async()=>{const out=$('#rpOut'),txt=$('#rpIn').value.trim();if(!txt)return;out.innerHTML='<p class="mono">Reading…</p>';
+ try{const d=await demoP;const r=await api('reply',{workspace:d.workspace,invoice:'inv7',text:txt});
+  out.innerHTML=`<p><span class="pill ${r.kind==='paid'?'green':/dispute|denies/.test(r.kind)?'red':'saff'}">${esc(r.kind)}</span> <span class="mono hint">${esc(r.by)}</span></p>${r.quote?`<p class="q">“${esc(r.quote)}”</p>`:''}${r.summary?`<p>${esc(r.summary)}</p>`:''}<p><b>What to do next:</b> ${esc(r.next)}</p><p class="hint">Checked against sample invoice SPW/25-26/127 (MetroBuild), delivered 64 days ago.</p>`}
+ catch(e){out.innerHTML='<p>'+esc(e.message)+'</p>'}});
+/* try to break it: the number lock */
+function cheat(){if(!DEMO)return;const c=DEMO.result.invoices.find(x=>x.id==='inv1');if(!c)return;const pay=new Date();pay.setDate(pay.getDate()+7);
+ const L=[inr(c.outstanding),fdate(c.due_on),c.days_late+' days',inr(c.interest),c.rate+'%',inr(c.total_claim),fdate(NT.iso(pay)),c.number];
+ $('#chText').textContent=`Dear Orion Autoparts team,\n\nInvoice ${c.number} for ${L[0]} was due on ${L[1]}. It is now ${L[2]} late, and interest of ${L[3]} at ${L[4]} a year has built up under Section 16 of the MSMED Act.\n\nPlease pay ${L[5]} by ${L[6]} so we can close this without going to the Facilitation Council.\n\nRegards,\nShreeji Precision Works`;
+ const check=()=>{const t=$('#chText').textContent,miss=L.filter(x=>!t.includes(x));$('#chList').innerHTML=L.map(x=>`<li class="${t.includes(x)?'ok':'bad'}">${esc(x)}</li>`).join('');
+  $('#chState').textContent=miss.length?`Refused: ${miss[0]} is no longer in the message, so Niptara sends the checked template instead.`:'All numbers match the invoice. This message can go.';$('#chState').classList.toggle('bad',miss.length>0)};
+ $('#chText').addEventListener('input',check);check()}
+demoP.then(cheat).catch(()=>{});
 /* live server line and AI state */
 api('health').then(h=>{$('#liveLine').textContent='Server up · version '+h.version+' · AI '+(h.ai?'on':'off until a Gemini or Groq key is added')+' · interest rate today 18.75%';
  const s=$('#aiState');s.textContent=h.ai?'AI is on right now':'AI is off on this server right now. Every rule still works; reading and writing fall back to fixed templates.';s.classList.add(h.ai?'on':'off')}).catch(()=>{$('#liveLine').textContent='Server not reachable right now.'});
@@ -27,24 +63,9 @@ api('cases').then(r=>{
   (c.calc?`<div class="worked"><div class="mono">Niptara's engine on the Council's numbers</div><div class="wk"><span>Principal</span><b>${inr(c.calc.principal)}</b></div><div class="wk"><span>${c.calc.rate}% from ${fdate(c.calc.from)} to ${fdate(c.calc.to)}</span><b>${c.calc.months} months ${c.calc.rest_days} days</b></div><div class="wk"><span>Interest</span><b class="red">${inr(c.calc.interest)}</b></div><small>${esc(c.calc.note)}</small></div>`:'')+
   `<p class="lesson"><b>What it means for you.</b> ${esc(c.lesson)}</p><a class="mono src" href="${esc(c.source)}" rel="noopener" target="_blank">${esc(c.source_name)} ↗</a></article>`).join('')}).catch(e=>{$('#caseGrid').innerHTML='<p>'+esc(e.message)+'</p>'});
 /* the live sample ledger */
-api('demo').then(r=>{const res=r.result;$('#lgTot').textContent=short(res.totals.overdue)+' overdue · '+inr(res.totals.interest)+' interest today';
+demoP.then(r=>{const res=r.result;$('#lgTot').textContent=short(res.totals.overdue)+' overdue · '+inr(res.totals.interest)+' interest today';
  const rows=res.invoices.filter(i=>i.outstanding>0).sort((a,b)=>b.days_late-a.days_late).slice(0,7);
  $('#lgBody').innerHTML=rows.map(i=>{const nx=(i.steps.find(s=>s.state==='now')||{}).label||'Nothing yet';return `<tr><td class="mono">${esc(i.number)}</td><td>${esc(i.party)}</td><td class="r">${inr(i.outstanding)}</td><td>${fdate(i.due_on)}</td><td class="r ${i.days_late>0?'red':''}">${i.days_late>0?i.days_late+' d':'in '+i.days_to_due+' d'}</td><td class="r">${i.interest>0?inr(i.interest):'–'}</td><td>${esc(nx)}</td></tr>`}).join('')}).catch(e=>{$('#lgBody').innerHTML='<tr><td colspan="7">'+esc(e.message)+'</td></tr>'});
-/* the photo story: four shots of one desk, one invoice */
-const CAP=[['Day 0','Goods delivered, invoice raised','Kale Precision Works sends 2,400 bushes to a buyer in Chakan. The order says 90 days. Niptara reads the invoice and marks the real due date: day 45.'],
- ['Day 46','The buyer goes quiet','The first reminder goes out on WhatsApp in Hindi, from your own number. Interest has started on ₹4,81,440 at 18.75% a year, compounded each month.'],
- ['Day 76','Still nothing, so the case is ready','Claim text, a month-by-month interest annexure and the checklist for the MSME ODR portal. You file it yourself.'],
- ['Day 91','Paid in full, with interest','Faced with a claim that grows every month, many buyers settle. Niptara marks the invoice paid and updates the buyer\'s risk score.']];
-const S=$('#story'),fr=$$('.fr'),cap=$('#cap'),clk=$('#storyClock');let last=-1,tk=false;
-const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const owed=late=>late<=0?0:481440*(Math.pow(1+RED/12,Math.floor(late/30.4375))*(1+RED*(late-Math.floor(late/30.4375)*30.4375)/365)-1);
-function draw(){tk=false;const r=S.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));$('#prog').style.width=(p*100)+'%';
- const i=Math.min(3,Math.floor(p*4)),local=clamp(p*4-i);
- fr.forEach((f,k)=>{f.classList.toggle('on',k===i);if(k===i)f.style.transform=`scale(${1.04+local*.06}) translate(${(k%2?-1:1)*local*1.2}%,${-local*.8}%)`});
- const days=Math.round([0,46,76,91][i]+local*[46,30,15,0][i]),late=Math.max(0,days-45);
- clk.innerHTML=`Day ${days}<span>${late?late+' days late · '+inr(owed(late))+' interest':'within the 45 legal days'}</span>`;
- if(i!==last){last=i;const c=CAP[i];cap.innerHTML=`<div class="mono n">${c[0]}</div><h2>${esc(c[1])}</h2><p>${esc(c[2])}</p>`;cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}}
-addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(draw)}},{passive:true});addEventListener('resize',draw);draw();
 /* live calculator on the real engine */
 const d0=new Date();d0.setDate(d0.getDate()-100);$('#cDel').value=NT.iso(d0);
 $('#calcForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('#calcOut');out.innerHTML='<p class="mono">Working it out on the server…</p>';

@@ -9,7 +9,7 @@ import secrets
 import time
 from datetime import date, timedelta
 
-from . import cases, demo, law, reader, risk, store, talk, words
+from . import advise, cases, demo, law, reader, risk, store, talk, words
 
 VERSION = '2.0.0'
 STORE = None
@@ -215,9 +215,10 @@ def read_reply(text, calc):
     """What did the buyer say, and what should the supplier do next? Rules give a first guess; the AI refines it."""
     t = reader.norm(text).lower()
     rule = 'no real answer'
-    for k, pat in (('paid', r'\b(paid|transferred|utr|neft|rtgs|imps)\b'), ('promise to pay', r'\b(will pay|by (?:mon|tue|wed|thu|fri|sat|sun)|next week|release|process(?:ed)? payment|kal|parso)\b'),
-                   ('quality dispute', r'\b(defect|damage|rejected|quality|tolerance|short)\b'), ('asks for documents', r'\b(send|share).{0,20}(copy|challan|invoice|po|grn|ledger)\b'),
-                   ('part payment', r'\b(part|partial|half)\b'), ('denies receiving', r'\b(not received|never received|no delivery)\b'), ('cash flow excuse', r'\b(funds|cash|tight|waiting for (?:our )?client)\b')):
+    for k, pat in (('paid', r'\b(paid|transferred|utr|neft|rtgs|imps)\b|भुगतान कर दिया'), ('denies receiving', r'\b(not received|never received|no delivery|no record)\b|नहीं मिला'),
+                   ('quality dispute', r'\b(defect|damage|rejected|quality|tolerance|short)\b|दिक्कत|खराब|खराबी'), ('asks for documents', r'\b(send|share).{0,20}(copy|challan|invoice|po|grn|ledger)\b'),
+                   ('part payment', r'\b(part|partial|half)\b'), ('promise to pay', r'\b(will pay|by (?:mon|tue|wed|thu|fri|sat|sun)|next week|release|process(?:ed)? payment|kal|parso)\b|अगले हफ्ते|दे देंगे'),
+                   ('cash flow excuse', r'\b(funds|cash|tight|waiting for (?:our )?client)\b')):
         if re.search(pat, t):
             rule = k
             break
@@ -428,6 +429,21 @@ def route(method, path, body, ip='', auth=''):
         return 200, {'workspace': ws, 'result': compute(ws), 'ledger': demo.ledger_csv()}
     if p == '/api/cases':
         return 200, {'cases': cases.worked(), 'stats': cases.STATS, 'bank_rate': law.BANK_RATE, 'rate_source': law.BANK_RATE_SOURCE}
+    if p == '/api/plan' and method == 'POST':
+        ws = data.get('workspace') or {}
+        return 200, advise.plan(ws, compute(ws), data.get('lang', 'en'))
+    if p == '/api/settle' and method == 'POST':
+        out = advise.settle(data.get('workspace') or {}, data.get('invoice'), data.get('kind', 'instalments'), data.get('n', 3), data.get('waive_pct', 0), data.get('lang', 'en'))
+        return (404 if out.get('error') else 200), out
+    if p == '/api/paycash' and method == 'POST':
+        chk = buyer_check(data.get('csv', ''))
+        return 200, advise.paycash(chk, data.get('cash', 0))
+    if p == '/api/client-note' and method == 'POST':
+        cl = data.get('client') or {}
+        w = cl.get('workspace') or {}
+        if cl.get('type') == 'buyer':
+            return 200, advise.client_note(cl, check=buyer_check(w.get('ledger', '')), lang=data.get('lang', 'en'), firm=data.get('firm', ''))
+        return 200, advise.client_note(cl, res=compute(w), lang=data.get('lang', 'en'), firm=data.get('firm', ''))
     if p == '/api/brief' and method == 'POST':
         return 200, brief(data.get('workspace') or {}, data.get('lang', 'en'))
     if p == '/api/extract-file' and method == 'POST':
