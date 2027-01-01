@@ -29,12 +29,14 @@ function create(cv,data,opt={}){const ctx=cv.getContext('2d');const A={};let cur
   // ease camera toward target, with a slow live drift so the town breathes
   const k=0.085;for(const f of['cx','cy','yaw','pitch','scale','haze'])cam[f]+= (tgt[f]-cam[f])*k;if(cam.area!==tgt.area&&cam.haze>0.92){cam.area=tgt.area;cam.cx=tgt.cx;cam.cy=tgt.cy}
   tx+=(mx-tx)*0.06;const drift=Math.sin((now-t0)/9000)*0.05;const c={...cam,yaw:cam.yaw+drift+tx*0.12};const a=A[c.area];loadTiles(a);
-  const S=sun(a.lat,a.lon,opt.date&&opt.date()),day=Math.max(0,Math.sin(S.el)),night=S.el<-0.05;
+  const S=sun(a.lat,a.lon,opt.date&&opt.date()),day=Math.max(0,Math.sin(S.el)),night=S.el<-0.05;let lit=0;
   // sky
   const g=ctx.createLinearGradient(0,0,0,H);if(night){g.addColorStop(0,'#0b1628');g.addColorStop(1,'#283a52')}else{const warm=Math.max(0,1-day*3);g.addColorStop(0,`rgb(${120+warm*60|0},${170-warm*40|0},${220-warm*80|0})`);g.addColorStop(1,`rgb(${235},${220-warm*30|0},${200-warm*50|0})`)}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle=night?'#2b3340':'#b9ab8f';ctx.save();const m0=ground(c,W,H,0);ctx.transform(...m0);ctx.fillRect(-1400,-1400,2800,2800);ctx.restore();
   drawTiles(a,c,W,H,0);
+  // night and dusk: darken the daytime picture the way the street really looks after sunset
+  const dusk=Math.max(0,Math.min(1,(0.06-S.el)/0.16));if(dusk>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(10,18,38,${0.62*dusk})`;ctx.fillRect(0,0,W,H)}
   // light
   const sx=Math.sin(S.az),sy=Math.cos(S.az),el=Math.max(0.12,S.el),len=1/Math.tan(el);
   // shadows
@@ -53,10 +55,13 @@ function create(cv,data,opt={}){const ctx=cv.getContext('2d');const A={};let cur
    // roof: the real rooftop from the satellite picture, lifted to the roof height
    ctx.save();ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.clip();
    if(tiles&&b.H>8){drawTiles(a,c,W,H,b.H)}else{ctx.fillStyle=`rgba(${base[0]},${base[1]},${base[2]},${tiles?0.55:1})`;ctx.fill()}
-   if(!b.known){ctx.fillStyle='rgba(255,250,240,.12)';ctx.fill()}ctx.restore()}
+   if(!b.known&&!night){ctx.fillStyle='rgba(255,250,240,.12)';ctx.fill()}
+   if(night){ctx.fillStyle='rgba(10,18,38,.55)';ctx.fill();if(b.tone>0.45){const [X,Y]=proj(b.cx,b.cy,b.H,c,W,H),r=Math.min(devicePixelRatio||1,1.5)*(b.H>12?3:1.8);ctx.fillStyle=`rgba(255,${190+b.tone*40|0},120,${0.5+b.tone*0.4})`;ctx.fillRect(X-r,Y-r,2*r,2*r)}}
+   ctx.restore()}
+  if(night){ctx.globalCompositeOperation='lighter';for(const b of a.B){if(b.tone<0.82)continue;const [X,Y]=proj(b.cx,b.cy,b.H+1,c,W,H),R=14*(c.scale);const g2=ctx.createRadialGradient(X,Y,0,X,Y,R);g2.addColorStop(0,'rgba(255,190,110,.22)');g2.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=g2;ctx.fillRect(X-R,Y-R,2*R,2*R)}ctx.globalCompositeOperation='source-over'}
   // haze between places, and soft light
   if(c.haze>0.01){ctx.fillStyle=`rgba(246,238,226,${Math.min(1,c.haze)})`;ctx.fillRect(0,0,W,H)}
-  if(night){ctx.fillStyle='rgba(10,20,40,.25)';ctx.fillRect(0,0,W,H)}
+  
   // pins
   if(opt.pins)for(const p of opt.pins){if(p.area!==c.area)continue;const [X,Y]=proj(p.x,p.y,p.z||20,c,W,H);const [X0,Y0]=proj(p.x,p.y,0,c,W,H);const r=Math.min(devicePixelRatio||1,1.5);
    ctx.strokeStyle='rgba(16,52,59,.8)';ctx.lineWidth=2*r;ctx.beginPath();ctx.moveTo(X0,Y0);ctx.lineTo(X,Y);ctx.stroke();ctx.fillStyle=p.color||'#f0a23b';ctx.beginPath();ctx.arc(X,Y,7*r,0,7);ctx.fill();

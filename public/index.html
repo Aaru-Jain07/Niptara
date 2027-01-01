@@ -14,7 +14,7 @@
 <body>
 <header class="nav" id="top">
  <a class="brand" href="/" aria-label="Niptara home"><img src="/img/logo.svg" alt="" width="34" height="34"><span>Niptara</span></a>
- <nav class="links"><a href="#story" data-t="home">Home</a><a href="#ai" data-t="features">Features</a><a href="#act1" data-t="how">How it works</a><a href="#who" data-t="who">Who it's for</a><a href="#cases" data-t="cases_n">Real cases</a><a href="#demos">Demos</a><a href="#faq" data-t="faq">FAQ</a></nav>
+ <nav class="links"><a href="#story" data-t="home">Home</a><a href="#ai" data-t="features">Features</a><a href="#act1" data-t="how">How it works</a><a href="#who" data-t="who">Who it's for</a><a href="#cases" data-t="cases_n">Real cases</a><a href="#demos">Demo accounts</a><a href="#faq" data-t="faq">FAQ</a></nav>
  <div class="navr"><button class="icon-btn" data-gloss aria-label="Glossary (press ?)" title="Glossary (press ?)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 21V5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7h7M8 10h5" stroke="currentColor" stroke-width="1.6"/></svg></button><select class="lang" aria-label="Language"></select><a class="btn ghost sm" href="/signin" data-t="signin">Sign in</a><a class="btn saff sm" href="/start" data-t="start_b">Start</a></div>
 </header>
 
@@ -34,7 +34,7 @@
      <a href="/start?role=buyer"><svg viewBox="0 0 40 48" aria-hidden="true"><circle cx="20" cy="10" r="7" fill="#c68b5e"/><path d="M8 46V28c0-6 5-10 12-10s12 4 12 10v18z" fill="#e8e8ee" stroke="#10343b" stroke-width="1.2"/><path d="M19 19h2l1 14-2 3-2-3z" fill="#123c42"/></svg><b>I pay suppliers</b><small>Buyer</small></a>
      <a href="/start?role=ca"><svg viewBox="0 0 40 48" aria-hidden="true"><circle cx="20" cy="10" r="7" fill="#9a6644"/><path d="M8 46V28c0-6 5-10 12-10s12 4 12 10v18z" fill="#1f9d6a"/><rect x="4" y="28" width="12" height="15" rx="1.5" fill="#fff" stroke="#10343b" stroke-width="1.2"/></svg><b>I advise clients</b><small>CA</small></a>
     </div></div>
-    <p class="hint hero-demo">Answer a few questions and Niptara opens the page for your case. Just looking? <a href="#demos">See the demos</a>.</p>
+    <p class="hint hero-demo">Answer a few questions and Niptara opens the page for your case. Just looking? <a href="#demos">Sign in to a demo account</a>.</p>
     <p class="mono fine" id="liveLine">Checking the server…</p>
     <p class="mono scrollhint">Scroll to follow one invoice through the town ↓</p>
    </article>
@@ -75,11 +75,11 @@
 </section></div>
 
 <section class="demos" id="demos">
- <div class="sec-head"><p class="mono kicker">Demos, kept apart from your own work</p><h2>Want to see it with sample businesses first?</h2><p class="sub">Each demo opens made-up books for one side of the deal, with a guided story whose buttons do each step for real. Nothing you do in a demo touches your own page.</p></div>
+ <div class="sec-head"><p class="mono kicker">Demo accounts, kept apart from your own work</p><h2>Sign in as a sample business</h2><p class="sub">Three ready accounts, one for each side of the deal. No password. Each opens made-up books with real law and real sums, and a guided tour whose buttons do each step for real. Nothing you do there touches your own page.</p></div>
  <div class="demo-grid">
-  <article class="card demo"><img src="/img/town/f010.jpg" alt="The Shreeji Precision Works workshop on the road in the sample town" loading="lazy"><div><span class="tag">Supplier demo</span><h3>Rekha's workshop is owed ₹15 lakh</h3><p>Read an invoice, plan the chase, write the Hindi reminder, send a reply link, offer instalments, build the ODR case.</p><a class="btn" href="/signin?demo=1&role=supplier">Open the supplier demo</a></div></article>
-  <article class="card demo"><img src="/img/town/f030.jpg" alt="The Orion Autoparts tower in the sample town" loading="lazy"><div><span class="tag blue">Buyer demo</span><h3>Vikram has ₹15 lakh to pay this week</h3><p>Check eight MSME bills, plan which to pay first, see the 43B(h) risk, the pay calendar and the MSME-1 list.</p><a class="btn" href="/signin?demo=1&role=buyer">Open the buyer demo</a></div></article>
-  <article class="card demo"><img src="/img/town/f050.jpg" alt="The facilitation council building in the sample town" loading="lazy"><div><span class="tag green">CA demo</span><h3>Neha looks after three clients</h3><p>One list of every client's overdue money and tax exposure, a client note from their numbers, and a case ready to sign.</p><a class="btn" href="/signin?demo=1&role=ca">Open the CA demo</a></div></article>
+  <article class="card demo"><div class="acc"><span class="av" style="background:#c8742a">R</span><div><b>Rekha Patil</b><small class="mono">Supplier · Shreeji Precision Works, Bhiwandi</small></div></div><div><h3>₹15.6 lakh overdue from five buyers</h3><p>Read an invoice, plan the chase, write the Hindi reminder, send a reply link, offer instalments, build the ODR case.</p><a class="btn" href="/signin?demo=1&role=supplier">Sign in as Rekha</a></div></article>
+  <article class="card demo"><div class="acc"><span class="av" style="background:#1b6f73">V</span><div><b>Vikram Rao</b><small class="mono">Buyer · Orion Autoparts, Pune</small></div></div><div><h3>Eight MSME bills and one paying week</h3><p>Check every bill against the 45-day limit, plan which to pay first, see the 43B(h) tax risk, the pay calendar and the MSME-1 list.</p><a class="btn" href="/signin?demo=1&role=buyer">Sign in as Vikram</a></div></article>
+  <article class="card demo"><div class="acc"><span class="av" style="background:#2e8b57">N</span><div><b>Neha Joshi</b><small class="mono">CA · Joshi &amp; Associates</small></div></div><div><h3>Three clients, one list</h3><p>Every client's overdue money and tax exposure together, a client note written from their numbers, and a case ready for signature.</p><a class="btn" href="/signin?demo=1&role=ca">Sign in as Neha</a></div></article>
  </div>
 </section>
 
