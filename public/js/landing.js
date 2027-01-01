@@ -23,7 +23,7 @@ const P=481440,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.43
    into 60 frames along one camera path; scrolling scrubs through them with a cross-fade, and the canvas engine takes over if they fail */
 function Frames(cv,n){const ctx=cv.getContext('2d'),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=small?'/img/town/m/':'/img/town/',imgs=new Array(n);let p=0,mx=0,my=0,tx=0,ty=0,raf=0,dead=false,fails=0;
  const order=[];const seen=new Set();for(let s=16;s>=1;s=s>>1)for(let i=0;i<n;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}if(!seen.has(n-1))order.splice(1,0,n-1);
- let q=0;const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;kick();next()};im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+'.jpg?v=4'};
+ let q=0;const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;kick();next()};im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+'.jpg?v=5'};
  for(let k=0;k<3;k++)next();
  function near(i){for(let d=0;d<n;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
  function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);kick()}
@@ -44,7 +44,7 @@ const SHOTS=[{area:'bhiwandi',cx:0,cy:-30,yaw:-0.45,pitch:0.78,scale:0.95},{area
  {area:'thane',cx:360,cy:110,yaw:-0.6,pitch:0.58,scale:1.45},{area:'thane',cx:410,cy:140,yaw:0.25,pitch:0.52,scale:2.5},{area:'belapur',cx:6,cy:12,yaw:-0.3,pitch:0.74,scale:1.5},{area:'bhiwandi',cx:4,cy:-73,yaw:0.55,pitch:0.8,scale:1.25}];
 const PLACE={bhiwandi:'Bhiwandi',thane:'Ghodbunder Road, Thane',belapur:'CBD Belapur, Navi Mumbai'};
 let real=null,lastShot=-1;
-function startReal(){return fetch('/data/town.json?v=4').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(town&&town.stop)town.stop();
+function startReal(){return fetch('/data/town.json?v=5').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(town&&town.stop)town.stop();
  real=NTREAL.create($('#town'),d,{pins:[{area:'bhiwandi',x:4,y:-73,z:26,label:'Supplier’s workshop (sample firm)'},{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'},{area:'belapur',x:6,y:12,z:30,label:'CBD Belapur',color:'#1f9d6a'}],
   onSun:(S,area)=>{const el=Math.round(S.el*180/Math.PI);const now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const t=`${PLACE[area]} · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;const h=$('#hLive');if(h&&h.dataset.t!==t){h.dataset.t=t;h.textContent=t+(WX?' · '+WX:'')}}});
  document.body.classList.add('realtown');town={set(o){const i=Math.min(6,Math.round(o.p*6));if(i!==lastShot){lastShot=i;real.go(SHOTS[i])}}};draw()}).catch(e=>{console.warn('real town',e)})}

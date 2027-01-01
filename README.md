@@ -127,6 +127,14 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 ## Features
 
+**New in v4**
+- **The real town, live.** The landing draws 1,975 real building outlines and heights for Bhiwandi, Ghodbunder Road in Thane and CBD Belapur from Overture Maps (OpenStreetMap, Google Open Buildings, Microsoft), over Esri satellite imagery, lit by the sun where it actually stands at that minute. At night the streets darken and windows light up. The place, time and today's Bhiwandi temperature (Open-Meteo) show live. Buildings with no published height are drawn low, never guessed tall. The firms on it are samples. The Blender frames stay as the fallback.
+- **Demo accounts** on the landing and the sign-in page: Rekha (supplier), Vikram (buyer), Neha (CA), one tap, no password.
+- **Sign-in rebuilt**: the live Thane skyline beside the form, a clear note when accounts aren't switched on, and the demo accounts below.
+- **Guide button** in the app's top bar, and **case walkthroughs** in What's left, different for each kind of case (overdue, disputed, due soon, past 45 days on the buyer side, MSME-1, empty books).
+- **Today's messages** (supplier), **bank payment file** (buyer), **tax audit pack with Form 3CD clauses 22 and 26** (CA).
+- New palette: warm ivory, deep teal and saffron.
+
 | Area | What you get |
 |---|---|
 | Landing | A path-traced 3D street (60 Blender Cycles frames, scroll-scrubbed with cross-fades; the canvas town takes over if they fail, and a photoreal clip in `public/video/` takes over if present): six question-led acts with interactive cards and a day and interest counter; a buyer-reply reader; a number-lock demo you can try to break; sourced numbers, three seats, live sample ledger from the server, seven real court cases, where the AI works and where it doesn't, the Act section by section, comparison with today's options, live calculator and interest dial, planned pricing, FAQ, 13 languages |
@@ -157,6 +165,7 @@ What is not proven yet: the AI has not been tested on a large set of real invoic
 - Not legal advice.
 
 ## Tech and licences
+- Building outlines: Overture Maps Foundation buildings theme (ODbL for OpenStreetMap parts, CDLA Permissive 2.0 for Google and Microsoft parts), extracted once into `public/data/town.json` by the script in `tools/town_buildings.py`. Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics), shown with credit.
 
 Python 3 standard library (no installs), vanilla JavaScript, SVG and Canvas 2D (works without WebGL), WebAudio, Web Speech. Fonts: Space Grotesk, IBM Plex Mono and Noto (SIL Open Font License) via Google Fonts. Hosting: Vercel (Mumbai region). Storage: Upstash Redis.
 

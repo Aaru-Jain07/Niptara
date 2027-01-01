@@ -6,7 +6,7 @@
 <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/base.css?v=4">
+<link rel="stylesheet" href="/css/base.css?v=5">
 <style>
 body{min-height:100vh;background:var(--paper)}
 .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);min-height:100vh}
@@ -72,7 +72,7 @@ body.realtown .world .fb{display:none}
  </section>
  </main>
 </div>
-<script src="/js/i18n.js?v=4"></script><script src="/js/common.js?v=4"></script><script src="/js/glossary.js?v=4"></script><script src="/js/realtown.js?v=4"></script>
+<script src="/js/i18n.js?v=5"></script><script src="/js/common.js?v=5"></script><script src="/js/glossary.js?v=5"></script><script src="/js/realtown.js?v=5"></script>
 <script>
 {
 const {$,api,store,t,toast}=NT;document.querySelectorAll('select.lang').forEach(NT.langSelect);NT.apply();
@@ -96,7 +96,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const email=$('#e
  catch(err){if(err.data&&err.data.local){store.set('mode','local');store.set('email',email);toast('Accounts are off on this server, so your work stays in this browser.');setTimeout(()=>location.href='/app',900)}else $('#err').textContent=err.message}
  finally{$('#go').disabled=false}});
 fetch('/api/health').then(r=>r.json()).then(h=>{if(h.store==='none')$('#off').classList.remove('hidden')}).catch(()=>{});
-try{fetch('/data/town.json?v=4').then(r=>r.json()).then(d=>{const one={thane:d.thane};const rt=NTREAL.create($('#bg'),one,{pins:[{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'}],onSun:(S)=>{const el=Math.round(S.el*180/Math.PI),now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const h=$('#hLive'),tx=`Thane · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;if(h.textContent!==tx)h.textContent=tx}});
+try{fetch('/data/town.json?v=5').then(r=>r.json()).then(d=>{const one={thane:d.thane};const rt=NTREAL.create($('#bg'),one,{pins:[{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'}],onSun:(S)=>{const el=Math.round(S.el*180/Math.PI),now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const h=$('#hLive'),tx=`Thane · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;if(h.textContent!==tx)h.textContent=tx}});
  document.body.classList.add('realtown');let k=0;const shots=[{area:'thane',cx:380,cy:120,yaw:-0.7,pitch:0.6,scale:1.5},{area:'thane',cx:420,cy:150,yaw:0.1,pitch:0.55,scale:2.1},{area:'thane',cx:250,cy:40,yaw:0.6,pitch:0.7,scale:1.1}];rt.go(shots[0]);setInterval(()=>rt.go(shots[++k%shots.length]),9000)}).catch(()=>{})}catch(e){}
 if(qr&&qs.get('demo')!=='1')setMode('up');
 }
