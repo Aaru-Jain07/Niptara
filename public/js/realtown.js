@@ -27,7 +27,7 @@ function create(cv,data,opt={}){const ctx=cv.getContext('2d');const A={};let cur
  function drawTiles(a,c,W,H,z){if(!a.G)return;const m=ground(c,W,H,z),S=a.G.width;ctx.save();ctx.transform(m[0],m[1],m[2],m[3],m[4],m[5]);ctx.transform((a.gx1-a.gx0)/S,0,0,(a.gy1-a.gy0)/S,a.gx0,a.gy0);ctx.drawImage(a.G,0,0);ctx.restore()}
  function frame(now){raf=0;now=now||performance.now();if(!alive)return;const W=cv.width,H=cv.height;if(!W||!H)return;
   // ease camera toward target, with a slow live drift so the town breathes
-  const k=0.085;for(const f of['cx','cy','yaw','pitch','scale','haze'])cam[f]+= (tgt[f]-cam[f])*k;if(cam.area!==tgt.area&&cam.haze>0.92){cam.area=tgt.area;cam.cx=tgt.cx;cam.cy=tgt.cy}
+  const k=cam.area!==tgt.area?0.2:0.085;for(const f of['cx','cy','yaw','pitch','scale','haze'])cam[f]+= (tgt[f]-cam[f])*k;if(cam.area!==tgt.area){tgt.haze=1;if(cam.haze>0.7){cam.area=tgt.area;cam.cx=tgt.cx;cam.cy=tgt.cy;cam.yaw=tgt.yaw;cam.scale=tgt.scale*0.8;tgt.haze=0}}
   tx+=(mx-tx)*0.06;const drift=Math.sin((now-t0)/9000)*0.05;const c={...cam,yaw:cam.yaw+drift+tx*0.12};const a=A[c.area];loadTiles(a);
   const S=sun(a.lat,a.lon,opt.date&&opt.date()),day=Math.max(0,Math.sin(S.el)),night=S.el<-0.05;let lit=0;
   // sky
@@ -75,7 +75,7 @@ function create(cv,data,opt={}){const ctx=cv.getContext('2d');const A={};let cur
  let visible=true;if('IntersectionObserver' in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)kick()}).observe(cv);
  function kick(){if(!raf&&alive&&!document.hidden&&visible)raf=requestAnimationFrame(frame)}
  document.addEventListener('visibilitychange',kick);addEventListener('resize',size);addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-0.5},{passive:true});size();
- return {go(k){const areaChange=k.area!==tgt.area;tgt={...tgt,...k,haze:0};if(areaChange){tgt.haze=1;setTimeout(()=>{tgt.haze=0},420)}kick()},
+ return {go(k){tgt={...tgt,...k,haze:0};kick()},
   stats:()=>({tiles,tileFail,areas:Object.keys(A).map(k=>[k,A[k].B.length])}),stop(){alive=false}}}
 window.NTREAL={create,sun};
 })();
