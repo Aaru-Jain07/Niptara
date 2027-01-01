@@ -63,7 +63,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f9fbf7}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .field-q{font:12px var(--mono);color:var(--mute);margin-top:3px;display:block;overflow-wrap:anywhere}
 .ex{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;margin-top:12px;font-size:14.5px}.ex dt{color:var(--ink2)}.ex dd{margin:0}
-.modal{position:fixed;inset:0;z-index:60;background:rgba(20,48,46,.35);display:grid;place-items:center;padding:16px}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(21,36,74,.35);display:grid;place-items:center;padding:16px}
 .modal[hidden]{display:none}
 .modal-in{width:min(720px,100%);max-height:90vh;overflow:auto;padding:22px;position:relative;animation:rise .3s}
 .mx{position:absolute;top:10px;right:10px}
