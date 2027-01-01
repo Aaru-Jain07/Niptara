@@ -19,7 +19,27 @@ function interest(late){if(late<=0)return 0;const m=Math.floor(late/30.4375),res
 })();
 /* ---------- the 3D town story: one invoice, six acts, a question each ---------- */
 const P=481440,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.4375);return P*(Math.pow(1+RED/12,m)*(1+RED*(late-m*30.4375)/365)-1)};
-let town=null;try{town=NT3D.create($('#town'))}catch(e){console.warn(e);document.body.classList.add('no3d')}
+/* the town is path-traced offline (Blender Cycles: physical sky, soft sun shadows, haze, subsurface skin and leaves, wet-road reflections)
+   into 60 frames along one camera path; scrolling scrubs through them with a cross-fade, and the canvas engine takes over if they fail */
+function Frames(cv,n){const ctx=cv.getContext('2d'),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=small?'/img/town/m/':'/img/town/',imgs=new Array(n);let p=0,mx=0,my=0,tx=0,ty=0,raf=0,dead=false,fails=0;
+ const order=[];const seen=new Set();for(let s=16;s>=1;s=s>>1)for(let i=0;i<n;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}if(!seen.has(n-1))order.splice(1,0,n-1);
+ let q=0;const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;kick();next()};im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+'.jpg?v=4'};
+ for(let k=0;k<3;k++)next();
+ function near(i){for(let d=0;d<n;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
+ function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);kick()}
+ function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height)*1.06,w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)/2+tx*W*0.02,(H-h)/2+ty*H*0.02,w,h)}
+ function draw(){raf=0;if(dead)return;tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;const f=p*(n-1),a=Math.floor(f),t=f-a,A=near(a),B=near(Math.min(n-1,a+1));if(!A)return;ctx.globalAlpha=1;cover(A,1);if(B&&B!==A&&t>0.01)cover(B,t);ctx.globalAlpha=1;if(Math.abs(mx-tx)+Math.abs(my-ty)>0.002)kick()}
+ function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
+ addEventListener('resize',size);addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-0.5);my=(e.clientY/innerHeight-0.5);kick()},{passive:true});size();
+ return {set(o){if(o.p!=null&&o.p!==p){p=o.p;kick()}},stop(){dead=true},get dead(){return dead}}}
+/* a photoreal clip, if one is added at /video/town-wide.mp4 (and town-tall.mp4 for phones), takes over from the frames */
+function Clip(cv,src){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=src;const ctx=cv.getContext('2d');let p=0,t=0,raf=0,ok=false;
+ v.addEventListener('loadeddata',()=>{ok=true;kick()});function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);kick()}
+ function draw(){raf=0;if(!ok||!v.duration)return;const tg=p*(v.duration-0.05);t+=(tg-t)*0.12;if(Math.abs(v.currentTime-t)>1/30)v.currentTime=t;const W=cv.width,H=cv.height,k=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k;ctx.drawImage(v,(W-w)/2,(H-h)/2,w,h);if(Math.abs(tg-t)>0.01)kick()}
+ function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}v.addEventListener('seeked',kick);addEventListener('resize',size);size();return {set(o){if(o.p!=null){p=o.p;kick()}}}}
+let town=null;function fallback(){try{town=NT3D.create($('#town'))}catch(e){console.warn(e);document.body.classList.add('no3d')}}
+try{town=Frames($('#town'),60)}catch(e){fallback()}
+{const tall=innerHeight>innerWidth,src='/video/town-'+(tall?'tall':'wide')+'.mp4';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){if(town&&town.stop)town.stop();const c=Clip($('#town'),src);town=c;draw()}}).catch(()=>{})}
 const S=$('#story'),acts=$$('.act'),dock=$$('#dock button');const DAYS=[0,0,45,46,60,76,91];const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 let cur=-1,tk=false;
 function draw(){tk=false;const r=S.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));$('#prog').style.width=(p*100)+'%';

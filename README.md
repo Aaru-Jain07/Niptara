@@ -45,13 +45,10 @@ Add them in Vercel → Settings → Environment Variables, then **redeploy**. `/
 
 ## Judge's 5-minute tour
 
-1. Open the site. The landing is a **3D town drawn in the browser** (a workshop, the road, the buyer's tower, the facilitation council, people going about their day). Scrolling follows one invoice from delivery to payment in six acts, each asking one question: When does the legal clock start? The order says 90 days, is that allowed? How much is owed now? What do you send? Where do you file? What does the buyer pay? Each act has something to touch: a late-objection switch, a credit-days slider, the live interest meter, the real reminder in four languages, the case checklist, the receipt.
-2. Below the story: paste a buyer's reply (English, Hindi or Hinglish) and see what it means; then **try to break the number lock** by editing an amount in a reminder.
-3. The live sample ledger, seven real court cases with sources, the calculator and interest dial.
-4. Pick a seat under **Who are you?** Each seat opens with its **own tour**:
-   - **Story**: a short story (Rekha the supplier, Vikram the buyer, Neha the CA) where every step has a button that does the real thing: read an invoice, plan the chase, write the Hindi reminder, make a reply link, offer instalments, build the ODR case; or check the ledger, plan ₹15 lakh of payments, open a reply link, the MSME-1 list; or write a client note, open a client, add a client. **Back**, **Next** and **Play by itself**.
-   - **What's left**: the open cases worked out from today, each with a button for the next step (build Orion's case, send Kaveri the interest demand, pay Shreeji before 31 March, file MSME-1 by 30 April).
-   - **Checklist**: steps that tick only when the saved workspace shows they happened.
+1. Open the site. The landing is a **3D industrial street in Bhiwandi, path-traced in Blender Cycles** (physical sky, soft sun shadows, haze, wet-road reflections, subsurface skin and leaves, signs and street lamps that light up at dusk) and rendered into 60 frames along one camera path. Scrolling scrubs through them from morning to evening while one invoice goes from delivery to payment in six steps, each asking one question, each with something to touch. A photoreal clip can replace the frames: see [docs/VIDEO-PROMPT.md](docs/VIDEO-PROMPT.md).
+2. **Who are you?** Pick supplier, buyer or CA and answer a few questions, one per screen. Niptara works out your case with the real engine (legal due date, days late, interest, what applies to you) and opens **your own page** at the right screen: Recover for a late invoice, Payables for a buyer, Clients for a CA. It stays in the browser until you make an account.
+3. **Demos** live in their own section: a supplier, a buyer and a CA demo with sample businesses. Each opens with a story tour whose buttons do every step for real (with Play by itself), a **What's left** list of open cases and a checklist. Your own page never mixes with a demo.
+4. Below: a buyer-reply reader, a number lock you can try to break, the live sample ledger, seven real court cases, the calculator and dial.
 5. Press **?** anywhere for the glossary, or ask **Munshi** by voice or text.
 
 ## What's real
@@ -132,10 +129,12 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 | Area | What you get |
 |---|---|
-| Landing | A 3D town drawn on a canvas (works on phones, no WebGL needed) that the camera flies through as you scroll: six question-led acts with interactive cards and a day and interest counter; a buyer-reply reader; a number-lock demo you can try to break; sourced numbers, three seats, live sample ledger from the server, seven real court cases, where the AI works and where it doesn't, the Act section by section, comparison with today's options, live calculator and interest dial, planned pricing, FAQ, 13 languages |
+| Landing | A path-traced 3D street (60 Blender Cycles frames, scroll-scrubbed with cross-fades; the canvas town takes over if they fail, and a photoreal clip in `public/video/` takes over if present): six question-led acts with interactive cards and a day and interest counter; a buyer-reply reader; a number-lock demo you can try to break; sourced numbers, three seats, live sample ledger from the server, seven real court cases, where the AI works and where it doesn't, the Act section by section, comparison with today's options, live calculator and interest dial, planned pricing, FAQ, 13 languages |
 | Sign-in | The 3D town slowly turning behind the form; choose supplier, buyer or CA when you sign up; password eye, Caps Lock warning, strength meter; demo in any seat |
 | Seats | **Supplier**: invoices, recovery, reply links, ODR case, cash now. **Buyer**: MSME payables, 43B(h), MSME-1, pay calendar. **CA**: client list, open any client's books, tax audit check |
-| Tours | A different tour per seat: a story whose steps press the real buttons (with Play by itself), a **What's left** list of open cases with a button for each next step, and a checklist that ticks from the saved workspace |
+| Start | `/start`: one question per screen for each seat, then the real page for your case, worked out by the engine |
+| Demos | A separate section with three demos |
+| Tours | In demos, a different tour per seat: a story whose steps press the real buttons (with Play by itself), a **What's left** list of open cases with a button for each next step, and a checklist that ticks from the saved workspace |
 | AI tools | **Chase plan** (Buyers), **Settlement offer** with instalments or waived interest (Recover), **Pay with the cash I have** (buyer Payables), **Client note** (CA Clients). The rules compute every figure; the AI only words it, and a rewording that drops a number is thrown away |
 | Buyer reply link | `/respond?id=…`: the buyer promises a date, says paid (UTR), raises a dispute or asks a question; answers return to the invoice with their date |
 | Glossary | 37 plain-language terms with where each shows up in the app; book icon, `?` key, `/glossary` |

@@ -1,7 +1,7 @@
 /* Words on screen in 13 Indian languages. A key missing in a language falls back to English. */
 window.NT_LANGS=[["en","English"],["hi","हिन्दी"],["mr","मराठी"],["bn","বাংলা"],["te","తెలుగు"],["ta","தமிழ்"],["gu","ગુજરાતી"],["ur","اردو"],["kn","ಕನ್ನಡ"],["or","ଓଡ଼ିଆ"],["ml","മലയാളം"],["pa","ਪੰਜਾਬੀ"],["as","অসমীয়া"]];
 window.NT_DICT={
-en:{who:"Who it's for",cases_n:"Real cases",ai_n:"AI",pricing:"Pricing",who_t:"Who uses Niptara",cases_t:"Real cases behind the rules",demo_long:"Open the sample business",law:"Law & cases",clients:"Clients",calendar:"Pay calendar",payables:"Payables",guided:"Guided path",seat:"Seat",supplier:"Supplier",buyer:"Buyer",ca:"CA",home:"Home",features:"Features",how:"How it works",faq:"FAQ",signin:"Sign in",demo:"Try the demo",lang:"Language",
+en:{start_b:"Start",who:"Who it's for",cases_n:"Real cases",ai_n:"AI",pricing:"Pricing",who_t:"Who uses Niptara",cases_t:"Real cases behind the rules",demo_long:"Open the sample business",law:"Law & cases",clients:"Clients",calendar:"Pay calendar",payables:"Payables",guided:"Guided path",seat:"Seat",supplier:"Supplier",buyer:"Buyer",ca:"CA",home:"Home",features:"Features",how:"How it works",faq:"FAQ",signin:"Sign in",demo:"Try the demo",lang:"Language",
 hero_t:"Get paid what the law says you're owed.",hero_s:"Your buyer agreed to 90 days. The law says 45. After that, they owe you 18.75% a year, compounded every month. Niptara works out every rupee, writes the reminder in your buyer's language and builds the government case if they still don't pay.",
 start:"Start free",watch:"See how it works",owed:"owed to small firms in late payments",cases:"delayed-payment cases filed with the government",
 a1:"You deliver.",a1s:"Goods leave your workshop. The law starts counting from the day they're accepted.",
@@ -16,7 +16,7 @@ open:"Open",overdue:"Overdue",interest:"Interest owed",claim:"Total claim",next_
 ask:"Ask Munshi",ask_ph:"Ask about your money, in any language",hello:"Namaste! I'm Munshi. Ask me who owes you what.",
 back:"Back",logout:"Sign out",email:"Email",password:"Password",name:"Your name",create:"Create account",have:"Already have an account?",new_here:"New to Niptara?",
 skip:"Skip",next:"Next",done:"Done",sound:"Tap for sound",sample:"Sample data"},
-hi:{law:"क़ानून और केस",clients:"क्लाइंट",calendar:"भुगतान कैलेंडर",payables:"देनदारियाँ",guided:"गाइड",who:"किसके लिए",pricing:"क़ीमत",home:"होम",features:"सुविधाएँ",how:"कैसे काम करता है",faq:"सवाल-जवाब",signin:"साइन इन",demo:"डेमो देखें",lang:"भाषा",
+hi:{start_b:"शुरू करें",law:"क़ानून और केस",clients:"क्लाइंट",calendar:"भुगतान कैलेंडर",payables:"देनदारियाँ",guided:"गाइड",who:"किसके लिए",pricing:"क़ीमत",home:"होम",features:"सुविधाएँ",how:"कैसे काम करता है",faq:"सवाल-जवाब",signin:"साइन इन",demo:"डेमो देखें",lang:"भाषा",
 hero_t:"कानून के मुताबिक़ अपना पूरा पैसा पाइए।",hero_s:"निपटारा आपके इनवॉइस पढ़ता है, कानूनी घड़ी शुरू करता है, ब्याज निकालता है, हर रिमाइंडर आपकी भाषा में लिखता है और सरकारी केस तैयार करता है। भारत के सूक्ष्म और लघु उद्यमों के लिए।",
 start:"मुफ़्त शुरू करें",watch:"देखें कैसे काम करता है",owed:"छोटे उद्यमों का बकाया भुगतान",cases:"सरकार के पास दर्ज देरी के भुगतान के मामले",
 a1:"आपने माल दिया।",a1s:"माल आपकी वर्कशॉप से निकला। स्वीकृति के दिन से कानून गिनती शुरू करता है।",
@@ -31,7 +31,7 @@ open:"बकाया",overdue:"देर से",interest:"देय ब्य�
 ask:"मुंशी से पूछें",ask_ph:"अपने पैसे के बारे में किसी भी भाषा में पूछें",hello:"नमस्ते! मैं मुंशी हूँ। पूछिए किसका कितना बाकी है।",
 back:"वापस",logout:"साइन आउट",email:"ईमेल",password:"पासवर्ड",name:"आपका नाम",create:"खाता बनाएँ",have:"पहले से खाता है?",new_here:"निपटारा पर नए हैं?",
 skip:"छोड़ें",next:"आगे",done:"हो गया",sound:"आवाज़ के लिए टैप करें",sample:"नमूना डेटा"},
-mr:{law:"कायदा व खटले",clients:"क्लायंट",calendar:"देयक दिनदर्शिका",payables:"देणी",guided:"मार्गदर्शन",who:"कोणासाठी",pricing:"किंमत",home:"मुख्यपृष्ठ",features:"वैशिष्ट्ये",how:"कसे चालते",faq:"प्रश्नोत्तरे",signin:"साइन इन",demo:"डेमो पाहा",lang:"भाषा",
+mr:{start_b:"सुरू करा",law:"कायदा व खटले",clients:"क्लायंट",calendar:"देयक दिनदर्शिका",payables:"देणी",guided:"मार्गदर्शन",who:"कोणासाठी",pricing:"किंमत",home:"मुख्यपृष्ठ",features:"वैशिष्ट्ये",how:"कसे चालते",faq:"प्रश्नोत्तरे",signin:"साइन इन",demo:"डेमो पाहा",lang:"भाषा",
 hero_t:"कायद्यानुसार तुमचे पूर्ण पैसे मिळवा.",hero_s:"निपटारा तुमची इनव्हॉइस वाचते, कायदेशीर घड्याळ सुरू करते, व्याज काढते, प्रत्येक आठवण तुमच्या भाषेत लिहिते आणि सरकारी केस तयार करते. भारतातील सूक्ष्म व लघु उद्योगांसाठी.",
 start:"मोफत सुरू करा",watch:"कसे चालते ते पाहा",owed:"लघु उद्योगांचे थकीत पेमेंट",cases:"सरकारकडे दाखल उशिरा पेमेंटची प्रकरणे",
 a1:"तुम्ही माल पोहोचवला.",a1s:"माल कार्यशाळेतून निघाला. स्वीकारल्याच्या दिवसापासून कायदा मोजणी सुरू करतो.",

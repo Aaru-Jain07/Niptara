@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start · Niptara</title>
+<meta name="theme-color" content="#eaf1fb">
+<link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css?v=4">
+<style>
+body{min-height:100vh;background:#eaf1fb}
+#bgf{position:fixed;inset:0;background:center/cover no-repeat;filter:saturate(1.02);transition:background-image .6s}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(234,241,251,.55),rgba(234,241,251,.88) 55%)}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:14px clamp(14px,4vw,40px)}
+.top .brand{display:flex;gap:8px;align-items:center;font:700 20px var(--disp);color:var(--ink);text-decoration:none}.top .sp{flex:1}
+.wiz{position:relative;z-index:2;max-width:720px;margin:2vh auto 40px;padding:0 16px}
+.bar{height:6px;border-radius:6px;background:rgba(21,36,74,.1);overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;width:0;background:var(--saff);transition:width .35s}
+.q{background:rgba(248,251,255,.94);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 30px 60px -30px rgba(21,36,74,.4);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.q .mono{color:#c27a12;margin:0 0 6px}.q h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 8px}.q .why{color:var(--ink2);margin:0 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;cursor:pointer;font:600 16px var(--disp);color:var(--ink);transition:transform .12s,border-color .12s}
+.opt:hover,.opt:focus-visible{transform:translateY(-2px);border-color:var(--saff)}.opt.on{border-color:var(--ink);background:#fff}
+.opt svg{flex:none;width:42px;height:42px}.opt small{display:block;font:400 13px var(--disp);color:var(--mute);margin-top:2px}
+.field{display:flex;gap:10px;flex-wrap:wrap}.field input{flex:1;min-width:200px;font-size:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;cursor:pointer;font-size:14px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.res dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}.res dl div{background:var(--paper);border-radius:12px;padding:10px 12px}.res dt{font-size:12px;color:var(--mute)}.res dd{margin:2px 0 0;font:700 22px var(--disp)}
+.res dd.red{color:var(--red)}.res dd.green{color:var(--green)}
+.res ul{margin:8px 0;padding-left:20px}.res li{margin:4px 0}.warn{background:#fdf1de;border:1px solid #f1d29b;border-radius:12px;padding:10px 12px;margin:10px 0}
+.foot2{text-align:center;color:var(--mute);font-size:13px;margin-top:14px}.foot2 a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div id="bgf" aria-hidden="true"></div><div class="shade"></div>
+<header class="top"><a class="btn ghost sm" href="/" aria-label="Back to home">←</a><a class="brand" href="/"><img src="/img/logo.svg" alt="" width="30" height="30">Niptara</a><span class="sp"></span><select class="lang" aria-label="Language"></select></header>
+<main class="wiz"><div class="bar"><i id="bar"></i></div><div id="q" aria-live="polite"></div>
+<p class="foot2">Just looking? <a href="/#demos">Open a demo with sample businesses</a> instead.</p></main>
+<script src="/js/i18n.js?v=4"></script><script src="/js/common.js?v=4"></script><script src="/js/start.js?v=4"></script>
+</body>
+</html>
