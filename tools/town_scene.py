@@ -3,7 +3,7 @@ from mathutils import Vector
 T='./town/tex/'; OUT='./town/out/'
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 FRAMES=[int(x) for x in args[0].split(',')] if args else [0]
-N=int(os.environ.get('NF','72')); W,H=[int(v) for v in os.environ.get('RES','1280x720').split('x')]; SAMPLES=int(os.environ.get('SAMPLES','24'))
+N=int(os.environ.get('NF','72')); W,H=[int(v) for v in os.environ.get('RES','1600x900').split('x')]; SAMPLES=int(os.environ.get('SAMPLES','10'))
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=SAMPLES; sc.cycles.use_denoising=True
