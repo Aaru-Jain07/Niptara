@@ -129,3 +129,4 @@ body:not(.realtown) .stage .live,body:not(.realtown) .stage .credit{display:none
 .demo .acc b{display:block;font-size:16px}.demo .acc small{color:var(--ink2);font-size:12px}
 body.realtown .stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(246,240,228,.78) 0%,rgba(246,240,228,.5) 34%,rgba(246,240,228,0) 58%)}
 @media (max-width:700px){body.realtown .stage::after{background:linear-gradient(180deg,rgba(246,240,228,.2),rgba(246,240,228,.75) 60%)}}
+@media (max-width:700px){.stage .live{top:auto!important;bottom:58px;left:50%;transform:translateX(-50%)}body.realtown .dock{bottom:22px}.stage .credit{bottom:1px;right:50%;transform:translateX(50%);max-width:96%}}
