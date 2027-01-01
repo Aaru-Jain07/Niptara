@@ -24,7 +24,7 @@ $('#sndBtn').textContent=sound?'🔈':'🔇';$('#sndBtn').addEventListener('clic
 /* load, save, compute */
 function blank(){const r=store.get('signup-role','supplier');return {profile:{name:'',udyam:'',category:r==='supplier'?'micro':'large',activity:'manufacturing',lang:NT.lang,role:r},invoices:[],buyers:{},events:[],flags:{},shares:[],ledger:'',clients:[]}}
 async function load(){try{
- if(mode==='demo'){const saved=store.get('demo-ws-'+role);if(saved&&saved.day===NT.iso(new Date()))ws=saved.ws;else{const r=await api('demo?role='+role);ws=r.workspace;store.set('ledger',r.ledger);store.set('demo-ws-'+role,{day:NT.iso(new Date()),ws})}}
+ if(mode==='demo'){const saved=store.get('demo-ws-'+role);if(saved&&saved.day===NT.iso(new Date())&&saved.v===3)ws=saved.ws;else{const r=await api('demo?role='+role);ws=r.workspace;store.set('ledger',r.ledger);store.set('demo-ws-'+role,{day:NT.iso(new Date()),v:3,ws})}}
  else if(mode==='account'){const r=await api('workspace');ws=r.workspace||blank();if(!r.workspace)view='settings'}
  else{ws=store.get('local-ws')||blank();if(!ws.invoices.length&&!ws.profile.name)view='settings'}}
  catch(e){if(e.status===401){store.del('token');return location.replace('/signin')}toast(e.message);ws=store.get('local-ws')||blank()}
@@ -33,7 +33,7 @@ async function load(){try{
  $('#modePill').innerHTML=mode==='demo'?`<span class="pill saff" style="white-space:nowrap">Sample, not a real company</span>`:mode==='local'?'<span class="pill">Saved in this browser</span>':`<span class="pill green">${esc(store.get('email',''))}</span>`;
  await recompute();const h=location.hash.slice(1);if(VIEWS.includes(h))view=h;if(!VIEWS.includes(view))view=views()[0];show(view);tourMaybe()}
 async function recompute(){try{res=await api('compute',{workspace:ws})}catch(e){toast(e.message)}nav();alerts()}
-function save(){if(mode==='demo')store.set('demo-ws-'+role,{day:NT.iso(new Date()),ws:root});else if(mode==='local')store.set('local-ws',root);
+function save(){if(mode==='demo')store.set('demo-ws-'+role,{day:NT.iso(new Date()),v:3,ws:root});else if(mode==='local')store.set('local-ws',root);
  else{clearTimeout(saveT);saveT=setTimeout(async()=>{try{await api('workspace',{workspace:root},{method:'PUT'})}catch(e){toast('Not saved: '+e.message)}},600)}}
 async function changed(){save();await recompute();show(view,true)}
 /* routing */
@@ -390,7 +390,7 @@ async function leftItems(){const L=[];const add=(tone,title,sub,btn,fn)=>L.push(
  const buy=async(csv,who,wsi)=>{if(!csv)return;const d=await api('buyer-check',{csv});const ty=d.this_year||{};(ty.rows||[]).forEach(x=>add('red',`${who?who+' · ':''}${x.supplier} · ${x.id}`,`${inr(x.amount)} past its legal due date of ${fdate(x.due_on)}. Pay before 31 March to keep the tax deduction.`,'Plan payments',async()=>{if(wsi!=null)return goView('clients');await goView('payables');await click('#pcGo')}));
   (d.pay_soon||[]).forEach(x=>add('blue',`${who?who+' · ':''}${x.supplier} · ${x.id}`,`${inr(x.amount)} falls due on ${fdate(x.due_on)}`,'Open the calendar',()=>goView(wsi!=null?'clients':'calendar')));
   if((d.msme1||{}).rows&&d.msme1.rows.length)add('saff',`${who?who+' · ':''}MSME-1 return`,`${d.msme1.rows.length} dues over 45 days for ${d.msme1.period}`,'Show the list',async()=>{if(wsi!=null)return goView('clients');await goView('payables');await click('#deskBtn')})};
- if(role==='supplier')await sup(res);
+ if(role==='supplier'){if(!res)return null;await sup(res)}
  else if(role==='buyer')await buy(ws.ledger||root.ledger);
  else{for(const [i,c] of (root.clients||[]).entries()){if(c.type==='buyer')await buy((c.workspace||{}).ledger,c.name.replace(' (sample)',''),i);else{const r=await api('compute',{workspace:c.workspace});const n0=L.length;await sup(r,c.name.replace(' (sample)',''));for(let j=n0;j<L.length;j++){const f=L[j].fn;L[j].fn=async()=>{if(client!==i){await openClient(i);await wait(600)}await f()}}}}}
  return L}
@@ -416,7 +416,7 @@ function gpRender(){let el=$('#gp');if(!el){el=document.createElement('aside');e
  el.innerHTML=`<button class="gp-min" data-go aria-label="Open the guided tour"><span class="lamp b"></span><span>${esc(seatName(role))} tour<small>${esc(tab==='left'?"What's left":st.t)}</small></span></button>
  <div class="gp-body"><header><b>${esc(seatName(role))} tour</b><button class="icon-btn" data-gx aria-label="Hide the tour">✕</button></header>
  <div class="seg gp-tabs"><button data-tab="tour" class="${tab==='tour'?'on':''}">Story</button><button data-tab="left" class="${tab==='left'?'on':''}">What's left</button><button data-tab="check" class="${tab==='check'?'on':''}">Checklist ${n}/${S.length}</button></div>${body}</div>`;
- if(tab==='left')leftItems().then(L=>{leftCache=L;const box=$('#leftList');if(!box)return;box.innerHTML=L.length?`<ul class="left">${L.map((x,i)=>`<li class="${x.tone}"><div><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></div><button class="btn sm ${x.tone==='red'?'saff':'ghost'}" data-lf="${i}">${esc(x.btn)}</button></li>`).join('')}</ul>`:'<p class="gp-done">Nothing left. Every bill is on time.</p>'}).catch(e=>{const box=$('#leftList');if(box)box.innerHTML='<p>'+esc(e.message)+'</p>'})}
+ if(tab==='left')leftItems().then(L=>{if(L===null)return;leftCache=L;const box=$('#leftList');if(!box)return;box.innerHTML=L.length?`<ul class="left">${L.map((x,i)=>`<li class="${x.tone}"><div><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></div><button class="btn sm ${x.tone==='red'?'saff':'ghost'}" data-lf="${i}">${esc(x.btn)}</button></li>`).join('')}</ul>`:'<p class="gp-done">Nothing left. Every bill is on time.</p>'}).catch(e=>{const box=$('#leftList');if(box)box.innerHTML='<p>'+esc(e.message)+'</p>'})}
 function tourStep(i){const T=TOURS[role]||TOURS.supplier;if(i>=T.steps.length){autoPlay(false);tab='left';store.set('gp-tab',tab);gpRender();return}tourI=Math.max(0,i);store.set('tour-i-'+role,tourI);gpRender()}
 function autoPlay(on){clearTimeout(auto);auto=null;if(on){const T=TOURS[role]||TOURS.supplier;const tick=async()=>{const st=T.steps[tourI];try{await st.run()}catch(e){}auto=setTimeout(()=>{if(!auto)return;if(tourI>=T.steps.length-1){autoPlay(false);tourStep(T.steps.length);return}tourStep(tourI+1);tick()},6500)};auto=1;tick()}gpRender()}
 function gpOpen(on){gpRender();$('#gp').classList.toggle('open',!!on);store.set('gp-open',!!on)}
