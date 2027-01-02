@@ -18,7 +18,7 @@ function interest(late){if(late<=0)return 0;const m=Math.floor(late/30.4375),res
  (function loop(){cur+=(target-cur)*.12;draw(cur);requestAnimationFrame(loop)})();
 })();
 /* ---------- the 3D town story: one invoice, six acts, a question each ---------- */
-const P=481440,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.4375);return P*(Math.pow(1+RED/12,m)*(1+RED*(late-m*30.4375)/365)-1)};
+const P=480000,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.4375);return P*(Math.pow(1+RED/12,m)*(1+RED*(late-m*30.4375)/365)-1)};
 /* the town is path-traced offline (Blender Cycles: physical sky, soft sun shadows, haze, subsurface skin and leaves, wet-road reflections)
    into 60 frames along one camera path; scrolling scrubs through them with a cross-fade, and the canvas engine takes over if they fail */
 function Frames(cv,n,o={}){const ctx=cv.getContext('2d'),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=o.dir?(small?o.dir+'m/':o.dir):(small?'/img/town/m/':'/img/town/'),VV=o.v||'?v=5',CX=small&&o.cx!=null?o.cx:.5,imgs=new Array(n);let p=0,mx=0,my=0,tx=0,ty=0,raf=0,dead=false,fails=0;
