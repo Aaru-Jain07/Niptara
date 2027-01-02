@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from '/vendor/three/loaders/GLTFLoader.js';
 import {clone as skClone} from '/vendor/three/utils/SkeletonUtils.js';
+import {mergeGeometries} from '/vendor/three/utils/BufferGeometryUtils.js';
 
 const BASE='/img/street/3d/',V='?v=2',ORDER=['morn','deliv','noon','late','dusk','night','next'];
 const CEN={morn:.6,deliv:.6,noon:.6,late:.58,dusk:.55,night:.5,next:.6};
@@ -19,13 +20,14 @@ if(DBG){addEventListener('error',e=>log('ERR',e.message,e.filename,e.lineno));ad
 export function start(box,{small}){
   log('start small='+small);
   let nF=0,cams=null,cur=-1,want=0,fade=0,alive=true,lastT=performance.now(),need=true;
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.25:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.AgXToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const DPR=Math.min(devicePixelRatio||1,small?1:1.25);
+  const renderer=new THREE.WebGLRenderer({antialias:DPR<1.5,alpha:true,powerPreference:'high-performance'});
+  renderer.setPixelRatio(DPR);let tier=0,acc=0,accN=0,lastDraw=0;renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.AgXToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=true;
   const cv=renderer.domElement;cv.className='live3d';box.append(cv);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,16/9,.1,400);
   const hemi=new THREE.HemisphereLight(0xcfe0ff,0x8a7a66,1),sun=new THREE.DirectionalLight(0xffffff,2),lamp=new THREE.DirectionalLight(0xffd9a0,0);
-  sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.radius=3;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=3;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
   Object.assign(sun.shadow.camera,{left:-30,right:30,top:12,bottom:-12,near:1,far:120});scene.add(hemi,sun,sun.target,lamp,lamp.target);
   // ground that only catches shadows: the pavement (Blender y -3..0 at 0.17 m) and the road
   const shMat=new THREE.ShadowMaterial({opacity:.25});
@@ -44,7 +46,13 @@ void main() {
   if(d>.05&&d<vViewPosition.z-.35)discard;}`)};mat.needsUpdate=true}
   const loader=new GLTFLoader(),models={},mixers=[],movers=[];let clipWalk={};
   const load=u=>new Promise((res,rej)=>loader.load(BASE+u+V,res,undefined,rej));
-  function prep(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.anisotropy=4;if(m.alphaTest===0&&m.transparent){m.alphaTest=.45;m.transparent=false}occlude(m)})}})}
+  function prep(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.anisotropy=2;if(m.transmission){m.transmission=0;m.color.set(0x1c2226);m.roughness=.06;m.metalness=.2;m.opacity=1}m.transparent=false;m.depthWrite=true;m.depthTest=true;m.opacity=1;if(m.alphaMap||/opacity|hair|lash/i.test(m.name||''))m.alphaTest=.5;m.side=THREE.FrontSide;occlude(m)})}})}
+  function merge(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),G={};
+    root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;const g=o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+      const k=o.material.uuid+'|'+Object.keys(g.attributes).sort().join(',')+'|'+!!g.index;(G[k]=G[k]||{m:o.material,g:[]}).g.push(g)});
+    const out=new THREE.Group();for(const k in G){let mg=null;try{mg=mergeGeometries(G[k].g,false)}catch(e){}
+      if(mg)out.add(new THREE.Mesh(mg,G[k].m));else G[k].g.forEach(g=>out.add(new THREE.Mesh(g,G[k].m)))}
+    log('car merged',Object.keys(G).length);return out}
   function addBlob(obj,w,l){const b=new THREE.Mesh(new THREE.PlaneGeometry(w,l),blobMat);b.rotation.x=-Math.PI/2;b.position.y=.01;obj.add(b)}
   // the scene's own still as the environment, so paint and skin pick up its colours
   const texL=new THREE.TextureLoader();let envTex=null;const pmrem=new THREE.PMREMGenerator(renderer);
@@ -60,25 +68,37 @@ void main() {
     sun.intensity=L.s;sun.color.set(L.sc);sun.castShadow=L.s>.5;hemi.intensity=L.h;hemi.color.set(L.hc);hemi.groundColor.set(L.g);renderer.toneMappingExposure=L.e;shMat.opacity=L.sh;
     lamp.intensity=L.lamp||0;lamp.position.set(camera.position.x+10,9,-1);lamp.target.position.set(camera.position.x+10,0,2);
     const d=texL.load(BASE+'d_'+n+'.png'+V,()=>need=true);d.minFilter=d.magFilter=THREE.NearestFilter;d.generateMipmaps=false;d.colorSpace=THREE.NoColorSpace;U.uDepth.value=d;
-    texL.load('/img/street/'+n+'.jpg?v=5',t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;if(envTex)envTex.dispose();envTex=pmrem.fromEquirectangular(t).texture;scene.environment=envTex;scene.environmentIntensity=.55;t.dispose();need=true});
+    texL.load('/img/street/'+n+'.jpg?v=5',t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;if(envTex)envTex.dispose();envTex=pmrem.fromEquirectangular(t).texture;scene.environment=envTex;scene.environmentIntensity=.35;t.dispose();need=true});
     fit();layout()}
   // walkers on the pavement, traffic on the road; positions wrap so the street never empties
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  function layout(){movers.forEach((m,i)=>{m.x=m.kind==='p'?rnd(-28,22):-44+i%4*21+rnd(0,6);m.obj.position.x=m.x})}
-  function spawn(){const n=small?8:12,LANE=[1.0,1.35,1.7,2.2,.8,2.5,3.45,1.55,2.0,3.8,1.2,2.7];
-    for(let i=0;i<n;i++){const k=PEOPLE[i%PEOPLE.length],src=models['p_'+k];if(!src)continue;const o=skClone(src.scene);prep(o);addBlob(o,.7,.7);const dir=i%2?1:-1,v=rnd(.95,1.2);
-      o.rotation.y=dir>0?Math.PI/2:-Math.PI/2;const zl=LANE[i%LANE.length];o.position.set(rnd(-28,22),zl>3?.005:.17,zl);scene.add(o);
-      const mx=new THREE.AnimationMixer(o),clip=src.animations.find(c=>c.name==='walk')||src.animations[0],a=mx.clipAction(clip);a.play();a.time=Math.random()*clip.duration;a.timeScale=v/1.03;mixers.push(mx);movers.push({obj:o,x:o.position.x,dir,v,kind:'p'})}}
-  function traffic(){const L=[['v_car',5.7,1,'#e8e8e4'],['v_car',9.6,-1,'#2b2d30'],['v_car',5.9,1,'#9a9ea3'],['v_car',9.4,-1,'#7a1713']];
-    L.forEach(([k,z,dir,col],i)=>{const src=models[k];if(!src)return;const o=src.scene.clone(true);prep(o);addBlob(o,4.6,2.1);
-      if(col)o.traverse(m=>{if(m.isMesh&&/^Paint 1/i.test(m.material.name||'')){m.material=m.material.clone();m.material.color.set(col);occlude(m.material)}});
-      o.position.set(-44+i*21+rnd(0,6),0,z);o.rotation.y=dir>0?0:Math.PI;scene.add(o);movers.push({obj:o,x:o.position.x,dir,v:rnd(6,9),kind:'v'})})}
-  function step(dt){mixers.forEach(m=>m.update(dt));movers.forEach(m=>{m.x+=m.dir*m.v*dt;const lo=m.kind==='p'?-34:-50,hi=m.kind==='p'?28:42;if(m.x>hi)m.x=lo;if(m.x<lo)m.x=hi;m.obj.position.x=m.x})}
+  // every lane keeps one direction and one speed, and its members start evenly spaced, so nobody walks or drives through anybody
+  const PL=[{z:.9,dir:-1,v:1.05},{z:1.65,dir:1,v:1.15},{z:2.4,dir:-1,v:.95},{z:3.5,dir:1,v:1.1}],VL=[{z:5.8,dir:1,v:7.5},{z:9.5,dir:-1,v:6.5}];
+  const SPAN={p:[-34,28],v:[-50,42]};
+  function layout(){movers.forEach(m=>{const [lo,hi]=SPAN[m.kind],w=hi-lo;m.x=lo+w*(m.slot+.5)/m.of+rnd(-1,1)*(m.kind==='p'?2.5:4);m.obj.position.x=m.x})}
+  function spawn(){const n=small?8:12,per=Math.ceil(n/PL.length);
+    for(let i=0;i<n;i++){const k=PEOPLE[i%PEOPLE.length],src=models['p_'+k]||models[Object.keys(models).find(q=>q.startsWith('p_'))];if(!src)continue;
+      const L=PL[i%PL.length],slot=Math.floor(i/PL.length),o=skClone(src.scene);prep(o);addBlob(o,.7,.7);
+      o.rotation.y=L.dir>0?Math.PI/2:-Math.PI/2;o.position.set(0,L.z>3?.005:.17,L.z);scene.add(o);
+      const mx=new THREE.AnimationMixer(o),clip=src.animations.find(c=>c.name==='walk')||src.animations[0],act=mx.clipAction(clip);act.play();act.time=Math.random()*clip.duration;act.timeScale=L.v/1.03;
+      mixers.push(mx);movers.push({obj:o,x:0,dir:L.dir,v:L.v,kind:'p',slot,of:per})}}
+  function traffic(){const src=models.v_car;if(!src)return;const base=merge(src.scene),COL=['#e8e8e4','#2b2d30','#9a9ea3','#7a1713'];
+    COL.forEach((col,i)=>{const L=VL[i%2],o=base.clone(true);o.traverse(m=>{if(m.isMesh&&/^Paint 1/i.test(m.material.name||'')){m.material=m.material.clone();m.material.color.set(col)}});prep(o);addBlob(o,4.6,2.1);
+      o.position.set(0,0,L.z);o.rotation.y=L.dir>0?0:Math.PI;scene.add(o);movers.push({obj:o,x:0,dir:L.dir,v:L.v,kind:'v',slot:Math.floor(i/2),of:2})});layout()}
+  function step(dt){mixers.forEach(m=>m.update(dt));movers.forEach(m=>{const [lo,hi]=SPAN[m.kind];m.x+=m.dir*m.v*dt;if(m.x>hi)m.x-=hi-lo;if(m.x<lo)m.x+=hi-lo;m.obj.position.x=m.x})}
+  // quality steps down by itself if frames run slow: shadows off, then fewer pixels, then half the walkers
+  function lower(){tier++;log('tier',tier);if(tier===1){renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}
+    else if(tier===2){renderer.setPixelRatio(Math.max(.75,DPR*.7));fit()}
+    else if(tier===3){movers.filter((m,i)=>m.kind==='p'&&i%2).forEach(m=>m.obj.visible=false)}}
   function frame(now){if(!alive)return;requestAnimationFrame(frame);
-    const vis=box.getBoundingClientRect().bottom>0&&!document.hidden;const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!vis||!cams)return;
+    const vis=box.getBoundingClientRect().bottom>0&&!document.hidden;if(!vis||!cams){lastT=now;return}
+    if(now-lastDraw<31)return;const dt=Math.min(.05,(now-lastT)/1000);lastT=now;lastDraw=now;
     const i=Math.max(0,Math.min(6,Math.round(want)));if(i!==cur)place(i);
-    const a=Math.max(0,1-Math.abs(want-i)*3.2);if(Math.abs(a-fade)>.01){fade=a;cv.style.opacity=a}
-    if(a<=0)return;step(dt);renderer.render(scene,camera);if(DBG&&(++nF%120===1))log('f'+nF,'cur',cur,'want',want.toFixed(2),'op',fade.toFixed(2),'movers',movers.length,'calls',renderer.info.render.calls,'tris',renderer.info.render.triangles,'x0',movers[0]?movers[0].x.toFixed(1):'-')}
+    const a=Math.abs(want-i)<.22?1:0;if(a!==fade){fade=a;cv.style.opacity=a}
+    if(!a)return;const t0=performance.now();step(dt);renderer.render(scene,camera);
+    // measure the GPU as well: a frame gap far above 33 ms means it cannot keep up
+    if(dt>0&&dt<.2){acc+=dt;accN++;if(accN>=45){if(acc/accN>.045&&tier<3)lower();acc=0;accN=0}}
+    if(DBG&&(++nF%90===1))log('f'+nF,'cur',cur,'tier',tier,'dt',(dt*1000|0),'cpu',(performance.now()-t0).toFixed(1),'calls',renderer.info.render.calls,'tris',renderer.info.render.triangles)}
   addEventListener('resize',fit);
   log('gl',renderer.capabilities.isWebGL2,renderer.getContext().getParameter(renderer.getContext().VERSION));
   fetch(BASE+'cams.json'+V).then(r=>r.json()).then(async j=>{cams=j;log('cams',Object.keys(j).length);place(Math.round(want));requestAnimationFrame(frame);

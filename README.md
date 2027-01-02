@@ -129,6 +129,7 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 **New in v4.4**
 - **Live 3D, drawn in your browser.** Each place is still path-traced in Blender Cycles, and now people and cars move over it in real time with three.js (WebGL): twelve Rocketbox people walking with motion capture on the pavement and the road's edge, and cars driving both ways. The live layer uses the same camera as the still (lens, shift and crop matched), the same sun direction and strength for each hour, soft shadows on the pavement and road, contact shadows under feet and tyres, AgX tone mapping and the still itself as the light around them. A depth image of each still hides the live people behind poles, trees and parked tempos. Scripts: `tools/film/exportweb.py` (camera, sun and depth per place) and `tools/film/exportppl.py` (people and car as glTF). Without WebGL, or with reduced motion, the stills stay as they are.
+- **Solid and smooth.** Every live person and car is drawn fully solid; each lane has one direction and one speed with its members spaced apart, so nobody passes through anybody. The car model's parts are merged by material (about 100 draw calls down to about 15), the glass is drawn without a second render pass, the layer runs at 30 frames a second, pauses off screen, and steps its own quality down if frames run slow (shadows off, then fewer pixels, then fewer walkers).
 - **Lighter scroll.** The clips are gone, the page only repaints when you scroll, and the headline fits on every screen.
 
 **New in v4.3**
