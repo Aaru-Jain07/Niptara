@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from '/vendor/three/loaders/GLTFLoader.js';
 import {clone as skClone} from '/vendor/three/utils/SkeletonUtils.js';
 
-const BASE='/img/street/3d/',V='?v=1',ORDER=['morn','deliv','noon','late','dusk','night','next'];
+const BASE='/img/street/3d/',V='?v=2',ORDER=['morn','deliv','noon','late','dusk','night','next'];
 const CEN={morn:.6,deliv:.6,noon:.6,late:.58,dusk:.55,night:.5,next:.6};
 // light for each moment, judged against the still: sun strength and colour, sky fill, exposure
 const LIGHT={morn:{s:2.2,sc:0xffe2c0,h:1.1,hc:0xcfe0ff,g:0x8a7a66,e:1.0,sh:.22},deliv:{s:2.8,sc:0xfff1de,h:1.15,hc:0xd6e6ff,g:0x8d8170,e:1.0,sh:.3},
@@ -41,7 +41,7 @@ export function start(box,{small}){
 void main() {
  {vec2 px=gl_FragCoord.xy/uCv.z;float yTop=uCv.y-px.y;vec2 uv=vec2((px.x+uPlate.x)/uPlate.z,1.-(yTop+uPlate.y)/uPlate.w);
   vec3 t=texture2D(uDepth,uv).rgb;float d=(t.r*65280.+t.g*255.)/65535.*120.;
-  if(d>.05&&d<-vViewPosition.z-.35)discard;}`)};mat.needsUpdate=true}
+  if(d>.05&&d<vViewPosition.z-.35)discard;}`)};mat.needsUpdate=true}
   const loader=new GLTFLoader(),models={},mixers=[],movers=[];let clipWalk={};
   const load=u=>new Promise((res,rej)=>loader.load(BASE+u+V,res,undefined,rej));
   function prep(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map)m.map.anisotropy=4;if(m.alphaTest===0&&m.transparent){m.alphaTest=.45;m.transparent=false}occlude(m)})}})}
@@ -64,15 +64,15 @@ void main() {
     fit();layout()}
   // walkers on the pavement, traffic on the road; positions wrap so the street never empties
   const rnd=(a,b)=>a+Math.random()*(b-a);
-  function layout(){movers.forEach(m=>{m.x=rnd(-28,22);m.obj.position.x=m.x})}
-  function spawn(){const n=small?7:10;
+  function layout(){movers.forEach((m,i)=>{m.x=m.kind==='p'?rnd(-28,22):-44+i%4*21+rnd(0,6);m.obj.position.x=m.x})}
+  function spawn(){const n=small?8:12,LANE=[1.0,1.35,1.7,2.2,.8,2.5,3.45,1.55,2.0,3.8,1.2,2.7];
     for(let i=0;i<n;i++){const k=PEOPLE[i%PEOPLE.length],src=models['p_'+k];if(!src)continue;const o=skClone(src.scene);prep(o);addBlob(o,.7,.7);const dir=i%2?1:-1,v=rnd(.95,1.2);
-      o.rotation.y=dir>0?Math.PI/2:-Math.PI/2;o.position.set(rnd(-28,22),.17,[1.0,1.35,1.7,2.2,.8,2.5][i%6]);scene.add(o);
-      const mx=new THREE.AnimationMixer(o),a=mx.clipAction(src.animations[0]);a.play();a.time=Math.random()*src.animations[0].duration;a.timeScale=v/1.03;mixers.push(mx);movers.push({obj:o,x:o.position.x,dir,v,kind:'p'})}}
-  function traffic(){const L=[['v_car',5.6,1,'#c8c8c2'],['v_auto',6.3,1],['v_car',9.6,-1,'#2b2d30'],['v_auto',9.9,-1],['v_tempo',5.9,1],['v_car',9.5,-1,'#8d1f1a']];
+      o.rotation.y=dir>0?Math.PI/2:-Math.PI/2;const zl=LANE[i%LANE.length];o.position.set(rnd(-28,22),zl>3?.005:.17,zl);scene.add(o);
+      const mx=new THREE.AnimationMixer(o),clip=src.animations.find(c=>c.name==='walk')||src.animations[0],a=mx.clipAction(clip);a.play();a.time=Math.random()*clip.duration;a.timeScale=v/1.03;mixers.push(mx);movers.push({obj:o,x:o.position.x,dir,v,kind:'p'})}}
+  function traffic(){const L=[['v_car',5.7,1,'#e8e8e4'],['v_car',9.6,-1,'#2b2d30'],['v_car',5.9,1,'#9a9ea3'],['v_car',9.4,-1,'#7a1713']];
     L.forEach(([k,z,dir,col],i)=>{const src=models[k];if(!src)return;const o=src.scene.clone(true);prep(o);addBlob(o,4.6,2.1);
-      if(col)o.traverse(m=>{if(m.isMesh&&/paint|body|color1/i.test(m.material.name||'')){m.material=m.material.clone();m.material.color.set(col);occlude(m.material)}});
-      o.position.set(rnd(-40,30),0,z);o.rotation.y=dir>0?0:Math.PI;scene.add(o);movers.push({obj:o,x:o.position.x,dir,v:rnd(5,8),kind:'v'})})}
+      if(col)o.traverse(m=>{if(m.isMesh&&/^Paint 1/i.test(m.material.name||'')){m.material=m.material.clone();m.material.color.set(col);occlude(m.material)}});
+      o.position.set(-44+i*21+rnd(0,6),0,z);o.rotation.y=dir>0?0:Math.PI;scene.add(o);movers.push({obj:o,x:o.position.x,dir,v:rnd(6,9),kind:'v'})})}
   function step(dt){mixers.forEach(m=>m.update(dt));movers.forEach(m=>{m.x+=m.dir*m.v*dt;const lo=m.kind==='p'?-34:-50,hi=m.kind==='p'?28:42;if(m.x>hi)m.x=lo;if(m.x<lo)m.x=hi;m.obj.position.x=m.x})}
   function frame(now){if(!alive)return;requestAnimationFrame(frame);
     const vis=box.getBoundingClientRect().bottom>0&&!document.hidden;const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!vis||!cams)return;
@@ -83,6 +83,6 @@ void main() {
   log('gl',renderer.capabilities.isWebGL2,renderer.getContext().getParameter(renderer.getContext().VERSION));
   fetch(BASE+'cams.json'+V).then(r=>r.json()).then(async j=>{cams=j;log('cams',Object.keys(j).length);place(Math.round(want));requestAnimationFrame(frame);
     const people=await Promise.all(PEOPLE.slice(0,small?4:6).map(k=>load('p_'+k+'.glb').then(g=>models['p_'+k]=g).catch(e=>log('glb fail',k,e&&e.message))));log('people',Object.keys(models).join(','));spawn();layout();
-    await Promise.all(['v_auto','v_tempo','v_car'].map(k=>load(k+'.glb').then(g=>models[k]=g).catch(e=>log('glb fail',k,e&&e.message))));log('veh',Object.keys(models).join(','));traffic()}).catch(e=>log('load fail',e&&e.stack||e));
+    await Promise.all(['v_car'].map(k=>load(k+'.glb').then(g=>models[k]=g).catch(e=>log('glb fail',k,e&&e.message))));log('veh',Object.keys(models).join(','));traffic()}).catch(e=>log('load fail',e&&e.stack||e));
   return {set(at){want=at},stop(){alive=false;cv.remove()}};
 }

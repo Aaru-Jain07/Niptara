@@ -127,6 +127,10 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 ## Features
 
+**New in v4.4**
+- **Live 3D, drawn in your browser.** Each place is still path-traced in Blender Cycles, and now people and cars move over it in real time with three.js (WebGL): twelve Rocketbox people walking with motion capture on the pavement and the road's edge, and cars driving both ways. The live layer uses the same camera as the still (lens, shift and crop matched), the same sun direction and strength for each hour, soft shadows on the pavement and road, contact shadows under feet and tyres, AgX tone mapping and the still itself as the light around them. A depth image of each still hides the live people behind poles, trees and parked tempos. Scripts: `tools/film/exportweb.py` (camera, sun and depth per place) and `tools/film/exportppl.py` (people and car as glTF). Without WebGL, or with reduced motion, the stills stay as they are.
+- **Lighter scroll.** The clips are gone, the page only repaints when you scroll, and the headline fits on every screen.
+
 **New in v4.3**
 - **Every place moves.** Each of the seven places now plays its own living clip as you scroll to it: people walking with Rocketbox motion capture, autos and cars driving past, rendered in Blender Cycles with motion blur. Each clip then gets a camera pass that makes it read as filmed rather than drawn: a slow handheld sway, glow around bright lights, a touch of colour fringing at the edges, a vignette and moving film grain that is stronger in the shadows (`tools/film/clip3.py`, `tools/film/post3.py`). Clips are 1280 wide on computers and a 480 by 600 crop on phones; the still of each place shows until its clip starts. Reduced-motion settings get the stills only.
 
@@ -180,7 +184,7 @@ What is not proven yet: the AI has not been tested on a large set of real invoic
 ## Tech and licences
 - Building outlines: Overture Maps Foundation buildings theme (ODbL for OpenStreetMap parts, CDLA Permissive 2.0 for Google and Microsoft parts), extracted once into `public/data/town.json` by the script in `tools/town_buildings.py`. Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics), shown with credit.
 
-Python 3 standard library (no installs), vanilla JavaScript, SVG and Canvas 2D (works without WebGL), WebAudio, Web Speech. Fonts: Space Grotesk, IBM Plex Mono and Noto (SIL Open Font License) via Google Fonts. Hosting: Vercel (Mumbai region). Storage: Upstash Redis.
+Live 3D layer: three.js r170 (MIT, vendored in `public/vendor/three`), Microsoft Rocketbox avatars and motion capture (MIT), Khronos glTF Sample Models CarConcept (CC BY 4.0, logos removed). Python 3 standard library (no installs), vanilla JavaScript, SVG and Canvas 2D (works without WebGL), WebAudio, Web Speech. Fonts: Space Grotesk, IBM Plex Mono and Noto (SIL Open Font License) via Google Fonts. Hosting: Vercel (Mumbai region). Storage: Upstash Redis.
 
 ## Team Mariners
 
