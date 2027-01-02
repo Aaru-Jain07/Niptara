@@ -27,7 +27,7 @@ function Frames(cv,n,o={}){const ctx=cv.getContext('2d'),small=Math.min(innerWid
  for(let k=0;k<3;k++)next();
  function near(i){for(let d=0;d<n;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
  function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);ctx.imageSmoothingQuality='high';kick()}
- function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height)*1.06,w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)*CX+tx*W*0.015,(H-h)/2+ty*H*0.015,w,h)}
+ function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height)*1.02,w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)*CX+tx*W*0.015,(H-h)/2+ty*H*0.015,w,h)}
  function draw(){raf=0;if(dead)return;tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;const f=p*(n-1),a=Math.floor(f),t=f-a,A=near(a),B=near(Math.min(n-1,a+1));if(!A)return;ctx.globalAlpha=1;cover(A,1);if(B&&B!==A&&t>0.01)cover(B,t);ctx.globalAlpha=1;if(Math.abs(mx-tx)+Math.abs(my-ty)>0.002)kick()}
  function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
  addEventListener('resize',size);addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-0.5);my=(e.clientY/innerHeight-0.5);kick()},{passive:true});size();
@@ -55,7 +55,7 @@ const MOMENTS=[['morn','Bhiwandi workshop · the goods and the invoice go out'],
 /* the whole road as one tabletop model at 1:100, path-traced in Blender Cycles (tools/film/diorama.py) into 61 frames along one camera move;
    the papers of each step stand in front of each place. Scroll scrubs the frames. */
 function Film(){const st=$('.stage'),cv=$('#town');cv.style.display='';const small=innerWidth<720;
- const fr=Frames(cv,61,{dir:'/img/model/',v:'?v=1',cx:.62});let lastL='';
+ const fr=Frames(cv,61,{dir:'/img/model/',v:'?v=2',cx:.62});let lastL='';
  document.body.classList.add('film');
  return {set(o){if(o.p!=null){fr.set(o);const tx=MOMENTS[Math.min(6,Math.round(o.p*6))][1];if(tx!==lastL){lastL=tx;const h=$('#hLive');if(h)h.textContent=tx}}},stop(){fr.stop()}}}
 try{town=Film()}catch(e){console.warn('film',e);try{town=Frames($('#town'),60)}catch(e2){fallback()}}
