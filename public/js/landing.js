@@ -33,8 +33,9 @@ function Frames(cv,n,o={}){const ctx=cv.getContext('2d',{alpha:false}),small=Mat
  function near(i){for(let d=0;d<n;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
  function size(){const r=Math.min(devicePixelRatio||1,small?1.5:1.25),w=Math.min(1920,Math.round(cv.clientWidth*r));cv.width=w;cv.height=Math.round(cv.clientHeight*w/cv.clientWidth);ctx.imageSmoothingQuality='high';drawn=-1;kick()}
  function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)*CX,(H-h)/2,w,h)}
- function draw(){raf=0;if(dead)return;const f=p*(n-1),a=Math.floor(f),t=f-a,A=near(a),B=near(Math.min(n-1,a+1));if(!A)return;
-  const key=a*1000+Math.round(t*20);if(key===drawn)return;drawn=key;cover(A,1);if(B&&B!==A&&t>0.05)cover(B,t);ctx.globalAlpha=1}
+ function draw(){raf=0;if(dead)return;const a=Math.round(p*(n-1)),A=near(a);if(!A)return;
+  /* the nearest frame only, never two blended: a blend of two camera positions shows every paper twice */
+  const key=a*1000+(imgs[a]?1:0);if(key===drawn)return;drawn=key;cover(A,1);ctx.globalAlpha=1}
  function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
  addEventListener('resize',size);size();
  return {set(o){if(o.p!=null&&o.p!==p){p=o.p;kick()}},stop(){dead=true},get dead(){return dead}}}
