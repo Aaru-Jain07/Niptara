@@ -43,20 +43,20 @@ def oak():
     g=N('oak'); P=g.n('NewGeometry').outputs['Position']; mp=g.n('Mapping',i={'Vector':P,'Scale':(.6,9,1)}).outputs[0]
     wv=g.n('TexWave',wave_type='BANDS',bands_direction='Y',i={'Vector':mp,'Scale':2.2,'Distortion':7,'Detail':6,'Detail Scale':1.4,'Detail Roughness':.6}).outputs['Fac']
     fine=g.noise(g.n('Mapping',i={'Vector':P,'Scale':(8,160,8)}).outputs[0],3,6,.6)
-    c=g.mix(g.math('MULTIPLY',wv,.75),lin('#8a6240'),lin('#5a3b24')); c=g.mix(g.math('MULTIPLY',fine,.35),c,lin('#3e2816'))
+    c=g.mix(g.math('MULTIPLY',wv,.75),lin('#5a3a24'),lin('#33200f')); c=g.mix(g.math('MULTIPLY',fine,.35),c,lin('#24160b'))
     g.l(c,g.b.inputs['Base Color']); g.l(g.math('ADD',.38,g.math('MULTIPLY',fine,.25)),g.b.inputs['Roughness'])
     B=g.n('Bump',i={'Height':fine,'Distance':.0004,'Strength':.25}); g.l(B.outputs[0],g.b.inputs['Normal']); g.b.inputs['Coat Weight'].default_value=.35; g.b.inputs['Coat Roughness'].default_value=.18; return g.m
 wood=oak()
 cube('desk',((x0+x1)/2,.2,-.02),(8,3.2,.04),wood,.004)
-wall=flat('wallp','#d8d0c4',.9,var=.08)
+wall=flat('wallp','#27302c',.92,var=.12)
 cube('wall',((x0+x1)/2,1.35,1.2),(8,.05,2.5),wall,0)
 # ---- light: a big window to the left and behind, soft daylight; a weak fill from the room
 def area(name,loc,rot,sz,w,c):
     ld=bpy.data.lights.new(name,'AREA'); ld.shape='RECTANGLE'; ld.size,ld.size_y=sz; ld.energy=w; ld.color=c; o=bpy.data.objects.new(name,ld); S.collection.objects.link(o); o.location=loc; o.rotation_euler=rot; return o
 k=area('window',(x0-.9,.3,1.5),(math.radians(0),math.radians(-52),math.radians(-15)),(1.6,1.3),620,(1,.95,.88))
-area('fill',((x0+x1)/2,-2.4,1.2),(math.radians(70),0,0),(4,1.2),140,(1,.93,.84))
-area('rim',((x0+x1)/2,1.0,1.4),(math.radians(-55),0,0),(5,.6),90,(.9,.95,1))
-w=bpy.data.worlds.new('room'); S.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.42,.38,.34,1); bg.inputs[1].default_value=.35
+area('fill',((x0+x1)/2,-2.4,1.2),(math.radians(70),0,0),(4,1.2),55,(1,.93,.84))
+area('rim',((x0+x1)/2,1.0,1.4),(math.radians(-55),0,0),(5,.6),70,(.9,.95,1))
+w=bpy.data.worlds.new('room'); S.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.42,.38,.34,1); bg.inputs[1].default_value=.12
 # ---- the papers and things of each step, at real size
 def mat_img(name,file,ro=.8,em=0,alpha=False):
     g=N(name); t=g.n('TexImage',image=img(file)); g.l(t.outputs[0],g.b.inputs['Base Color']); g.b.inputs['Roughness'].default_value=ro
@@ -90,9 +90,9 @@ X=lambda i,dx: XS[i]-dx*.62
 carton(X(0,-.15),Y+.03); flange(X(0,-.05),Y-.03,0); flange(X(0,-.035),Y+.07,0,.05)
 sheet('inv',"invoice.jpg",.105,.148,(X(0,-.215),Y-.025,.068),(math.radians(72),0,math.radians(8)),.02)
 # 1: delivered: the challan on a clipboard, stamped received
-cb=cube('clipboard',(X(1,-.14),Y,.11),(.235,.004,.33),flat('hard','#6b4d2f',.7,var=.35),.002); cb.rotation_euler=(math.radians(-18),0,math.radians(6)); cb.location.z=.155
-sheet('chal','challan.jpg',.21,.297,(X(1,-.14),Y-.046,.15),(math.radians(72),0,math.radians(6)),0)
-cube('clip',(X(1,-.14),Y+.026,.305),(.09,.02,.03),flat('clipm','#c7c4bc',.25,1),.003).rotation_euler=(math.radians(-18),0,math.radians(6))
+cb=cube('clipboard',(X(1,-.26),Y+.01,.1),(.146,.004,.205),flat('hard','#6b4d2f',.7,var=.35),.002); cb.rotation_euler=(math.radians(-24),0,math.radians(-8))
+sheet('chal','challan.jpg',.13,.184,(X(1,-.26),Y+.004,.097),(math.radians(66),0,math.radians(-8)),0)
+cube('clip',(X(1,-.26),Y+.05,.19),(.06,.014,.02),flat('clipm','#c7c4bc',.25,1),.002).rotation_euler=(math.radians(-24),0,math.radians(-8))
 # 2: waiting: a desk calendar with the due date ringed
 o=cube('calback',(X(2,-.13),Y+.03,.07),(.2,.002,.15),card,.001); o.rotation_euler=(math.radians(-22),0,math.radians(-4))
 sheet('calp','calendar.jpg',.196,.163,(X(2,-.13),Y-.031,.073),(math.radians(70),0,math.radians(-4)),0,.0004,.6)
@@ -105,9 +105,9 @@ ps=cube('pstand',(X(4,-.14),Y+.03,.055),(.06,.003,.11),flat('alu','#9a9a98',.35,
 ph=cube('phone',(X(4,-.14),Y-.002,.081),(.075,.0085,.158),blk,.006); ph.rotation_euler=(math.radians(-16),0,math.radians(8))
 bpy.ops.mesh.primitive_plane_add(size=1); sc=bpy.context.object; sc.scale=(.069,.151,1); sc.data.materials.append(mat_img('scr1',DT+'phone_chat.png',.2,em=.55)); sc.parent=ph; sc.location=(0,-.0044,0); sc.rotation_euler=(math.pi/2,0,0)
 # 5: the case: a file folder with its label and red tape
-fo=cube('folder',(X(5,-.14),Y,.13),(.24,.012,.26),flat('fold','#b69a6c',.85,var=.3),.002); fo.rotation_euler=(math.radians(-10),0,math.radians(-6))
-sheet('lab','label.jpg',.2,.057,(X(5,-.14),Y-.0085,.19),(math.radians(80),0,math.radians(-6)),0,.0003)
-cube('tape',(X(5,-.14),Y-.0065,.09),(.25,.0035,.012),red,.001).rotation_euler=(math.radians(-10),0,math.radians(-6))
+fo=cube('folder',(X(5,-.14),Y,.095),(.18,.012,.19),flat('fold','#b69a6c',.85,var=.3),.002); fo.rotation_euler=(math.radians(-10),0,math.radians(-6))
+sheet('lab','label.jpg',.15,.043,(X(5,-.14),Y-.0085,.14),(math.radians(80),0,math.radians(-6)),0,.0003)
+cube('tape',(X(5,-.14),Y-.0065,.065),(.19,.0035,.01),red,.001).rotation_euler=(math.radians(-10),0,math.radians(-6))
 # 6: paid: back at the workshop, the stamped invoice and the phone showing the money in
 invp=sheet('invp','invoice_paid.jpg',.15,.212,(X(0,-.2),Y-.02,.1),(math.radians(74),0,math.radians(8)),.015)
 ph2=cube('phone2',(X(0,-.06),Y-.07,.0045),(.075,.158,.009),blk,.006); ph2.rotation_euler=(0,0,math.radians(18))
@@ -127,8 +127,8 @@ show([o for o in bpy.data.objects if o.name.startswith(('carton','flange','inv',
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); S.collection.objects.link(co); S.camera=co; cam.lens=50; cam.dof.use_dof=True; cam.dof.aperture_fstop=float(A.get('f',7)); cam.sensor_width=36
 tg=bpy.data.objects.new('tg',None); S.collection.objects.link(tg); t=co.constraints.new('TRACK_TO'); t.target=tg; t.track_axis='TRACK_NEGATIVE_Z'; t.up_axis='UP_Y'
 N_=61; STEP=10
-KEYS=[((XS[i]-.02,-1.0,.19),(XS[i],0,.068),.86) for i in range(6)]
-KEYS=[(1+j*STEP,)+k for j,k in enumerate(KEYS)]+[(56,((XS[0]+XS[5])/2,-1.85,.5),((XS[0]+XS[5])/2,.0,.06),1.9),(61,(XS[0]-.02,-1.0,.19),(XS[0],0,.068),.86)]
+KEYS=[((XS[i]-.08,-1.0,.19),(XS[i]-.06,0,.068),.86) for i in range(6)]
+KEYS=[(1+j*STEP,)+k for j,k in enumerate(KEYS)]+[(56,((XS[0]+XS[5])/2-.35,-1.85,.5),((XS[0]+XS[5])/2-.35,.0,.06),1.9),(61,(XS[0]-.08,-1.0,.19),(XS[0]-.06,0,.068),.86)]
 for (f,p,q,fd) in KEYS:
  cam.lens=32 if f==56 else 50; cam.keyframe_insert('lens',frame=f); co.location=p; co.keyframe_insert('location',frame=f); tg.location=q; tg.keyframe_insert('location',frame=f); cam.dof.focus_distance=fd; cam.dof.keyframe_insert('focus_distance',frame=f)
 S.frame_start=1; S.frame_end=N_

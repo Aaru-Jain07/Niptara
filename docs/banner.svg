@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" role="img" aria-label="Niptara. Get paid what the law says you're owed."><title>Niptara</title>
+<style>*{transform-box:view-box}
+.inv{animation:go 12s cubic-bezier(.45,0,.3,1) infinite}@keyframes go{0%,6%{transform:translateX(0)}20%,26%{transform:translateX(176px)}38%,44%{transform:translateX(352px)}54%,60%{transform:translateX(528px)}70%,76%{transform:translateX(704px)}86%,100%{transform:translateX(880px)}}
+.d{opacity:0;animation:dd 12s steps(1) infinite}.d0{animation-name:d0}.d1{animation-name:d1}.d2{animation-name:d2}.d3{animation-name:d3}.d4{animation-name:d4}.d5{animation-name:d5}
+@keyframes d0{0%{opacity:1}20%{opacity:0}}@keyframes d1{20%{opacity:1}38%{opacity:0}}@keyframes d2{38%{opacity:1}54%{opacity:0}}@keyframes d3{54%{opacity:1}70%{opacity:0}}@keyframes d4{70%{opacity:1}86%{opacity:0}}@keyframes d5{86%{opacity:1}100%{opacity:1}}
+.st{opacity:0;transform-origin:1040px 178px;animation:st 12s infinite}@keyframes st{0%,86%{opacity:0;transform:scale(1.6) rotate(-14deg)}90%,100%{opacity:1;transform:scale(1) rotate(-14deg)}}
+.win{animation:wn 3s ease-in-out infinite alternate}@keyframes wn{from{opacity:.35}to{opacity:1}}
+.rd{stroke-dasharray:10 12;animation:rd 1.2s linear infinite}@keyframes rd{to{stroke-dashoffset:-22}}
+</style>
+<rect width="1200" height="410" fill="#1c2320"/>
+<rect y="300" width="1200" height="110" fill="#3a2718"/>
+<text x="60" y="92" font-family="Space Grotesk,Segoe UI,Arial,sans-serif" font-size="64" font-weight="700" fill="#fbf6ec">Niptara</text>
+<text x="300" y="92" font-family="Noto Sans Devanagari,Mukta,sans-serif" font-size="30" fill="#f2b35a">निपटारा · settlement</text>
+<text x="60" y="132" font-family="Space Grotesk,Segoe UI,Arial,sans-serif" font-size="24" fill="#d9d3c7">Get paid what the law says you're owed. The MSMED Act, worked out for every invoice.</text>
+<g font-family="IBM Plex Mono,Consolas,monospace" font-size="15" fill="#d9d3c7">
+ <!-- six places on the road -->
+ <g fill="#5d6b66"><rect x="78" y="196" width="60" height="88"/><rect x="142" y="214" width="40" height="70"/></g>
+ <g fill="#4b5a55"><rect x="250" y="228" width="120" height="56"/><rect x="300" y="208" width="20" height="20"/></g>
+ <g fill="#2f4a5e"><rect x="440" y="160" width="60" height="124"/></g>
+ <g fill="#6b5d4f"><rect x="606" y="206" width="84" height="78"/></g>
+ <g fill="#5a6668"><rect x="770" y="232" width="130" height="52"/></g>
+ <g fill="#7a6a58"><rect x="960" y="212" width="110" height="72"/><rect x="976" y="232" width="14" height="52" fill="#d9cfbd"/><rect x="1006" y="232" width="14" height="52" fill="#d9cfbd"/><rect x="1036" y="232" width="14" height="52" fill="#d9cfbd"/></g>
+ <g class="win" fill="#f2c46a"><rect x="88" y="206" width="10" height="10"/><rect x="108" y="226" width="10" height="10"/><rect x="450" y="176" width="10" height="8"/><rect x="474" y="200" width="10" height="8"/><rect x="618" y="220" width="12" height="10"/><rect x="652" y="240" width="12" height="10"/></g>
+ <line x1="40" y1="292" x2="1160" y2="292" stroke="#8a7f70" stroke-width="3"/>
+ <line class="rd" x1="40" y1="304" x2="1160" y2="304" stroke="#e9dcc2" stroke-width="2"/>
+ <text x="70" y="340">Workshop</text><text x="244" y="340">Day 0 · plant</text><text x="420" y="340">Day 45 · due</text><text x="590" y="340">Day 46 · late</text><text x="766" y="340">Day 60 · chase</text><text x="946" y="340">Day 76 · Council</text>
+</g>
+<!-- the invoice travelling the road -->
+<g class="inv"><rect x="96" y="236" width="52" height="66" rx="3" fill="#fbf6ec" stroke="#2b2b2b" stroke-width="1"/><line x1="104" y1="250" x2="140" y2="250" stroke="#8a8a8a" stroke-width="3"/><line x1="104" y1="262" x2="134" y2="262" stroke="#b5b5b5" stroke-width="2"/><line x1="104" y1="272" x2="138" y2="272" stroke="#b5b5b5" stroke-width="2"/><line x1="104" y1="286" x2="124" y2="286" stroke="#d1495b" stroke-width="3"/></g>
+<g font-family="IBM Plex Mono,Consolas,monospace" font-size="22" fill="#fbf6ec">
+ <text x="60" y="390" class="d d0">Rs 4,80,000 invoiced · interest Rs 0</text>
+ <text x="60" y="390" class="d d1">Delivered Day 0 · the legal clock starts</text>
+ <text x="60" y="390" class="d d2">Day 45 · due by law, whatever the order says</text>
+ <text x="60" y="390" class="d d3">Day 46 · 18.75% a year, compounded monthly</text>
+ <text x="60" y="390" class="d d4">Day 60 · reminder in the buyer's language</text>
+ <text x="60" y="390" class="d d5">Day 76 · case filed · Day 91 · paid Rs 4,91,397</text>
+</g>
+<g class="st"><rect x="985" y="150" width="120" height="56" rx="6" fill="none" stroke="#1f9d6a" stroke-width="5"/><text x="1045" y="190" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-size="34" font-weight="700" fill="#1f9d6a">PAID</text></g>
+</svg>

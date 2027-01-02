@@ -21,16 +21,22 @@ function interest(late){if(late<=0)return 0;const m=Math.floor(late/30.4375),res
 const P=480000,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.4375);return P*(Math.pow(1+RED/12,m)*(1+RED*(late-m*30.4375)/365)-1)};
 /* the town is path-traced offline (Blender Cycles: physical sky, soft sun shadows, haze, subsurface skin and leaves, wet-road reflections)
    into 60 frames along one camera path; scrolling scrubs through them with a cross-fade, and the canvas engine takes over if they fail */
-function Frames(cv,n,o={}){const ctx=cv.getContext('2d'),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=o.dir?(small?o.dir+'m/':o.dir):(small?'/img/town/m/':'/img/town/'),VV=o.v||'?v=5',CX=small&&o.cx!=null?o.cx:.5,imgs=new Array(n);let p=0,mx=0,my=0,tx=0,ty=0,raf=0,dead=false,fails=0;
+function Frames(cv,n,o={}){const ctx=cv.getContext('2d',{alpha:false}),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=o.dir?(small?o.dir+'m/':o.dir):(small?'/img/town/m/':'/img/town/'),VV=o.v||'?v=5',CX=small&&o.cx!=null?o.cx:.5,imgs=new Array(n);let p=0,raf=0,dead=false,fails=0,drawn=-1;
+ /* WebP where the browser takes it (about 40% lighter), each frame decoded off the main thread before it is ever drawn */
+ const ext=o.webp&&document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')?'.webp':'.jpg';
  const order=[];const seen=new Set();for(let s=16;s>=1;s=s>>1)for(let i=0;i<n;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}if(!seen.has(n-1))order.splice(1,0,n-1);
- let q=0;const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;kick();next()};im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+'.jpg'+VV};
- for(let k=0;k<3;k++)next();
+ let q=0;const keep=(i,b)=>{imgs[i]=b;if(Math.abs(i-p*(n-1))<2)kick();next()};
+ const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';
+  im.onload=()=>{const d=im.decode?im.decode().catch(()=>{}):Promise.resolve();d.then(()=>window.createImageBitmap?createImageBitmap(im).then(b=>keep(i,b),()=>keep(i,im)):keep(i,im))};
+  im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+ext+VV};
+ for(let k=0;k<4;k++)next();
  function near(i){for(let d=0;d<n;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
- function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);ctx.imageSmoothingQuality='high';kick()}
- function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height)*1.02,w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)*CX+tx*W*0.015,(H-h)/2+ty*H*0.015,w,h)}
- function draw(){raf=0;if(dead)return;tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;const f=p*(n-1),a=Math.floor(f),t=f-a,A=near(a),B=near(Math.min(n-1,a+1));if(!A)return;ctx.globalAlpha=1;cover(A,1);if(B&&B!==A&&t>0.01)cover(B,t);ctx.globalAlpha=1;if(Math.abs(mx-tx)+Math.abs(my-ty)>0.002)kick()}
+ function size(){const r=Math.min(devicePixelRatio||1,small?1.5:1.25),w=Math.min(1920,Math.round(cv.clientWidth*r));cv.width=w;cv.height=Math.round(cv.clientHeight*w/cv.clientWidth);ctx.imageSmoothingQuality='high';drawn=-1;kick()}
+ function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)*CX,(H-h)/2,w,h)}
+ function draw(){raf=0;if(dead)return;const f=p*(n-1),a=Math.floor(f),t=f-a,A=near(a),B=near(Math.min(n-1,a+1));if(!A)return;
+  const key=a*1000+Math.round(t*20);if(key===drawn)return;drawn=key;cover(A,1);if(B&&B!==A&&t>0.05)cover(B,t);ctx.globalAlpha=1}
  function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
- addEventListener('resize',size);addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-0.5);my=(e.clientY/innerHeight-0.5);kick()},{passive:true});size();
+ addEventListener('resize',size);size();
  return {set(o){if(o.p!=null&&o.p!==p){p=o.p;kick()}},stop(){dead=true},get dead(){return dead}}}
 /* a photoreal clip, if one is added at /video/town-wide.mp4 (and town-tall.mp4 for phones), takes over from the frames */
 function Clip(cv,src){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=src;const ctx=cv.getContext('2d');let p=0,t=0,raf=0,ok=false;
@@ -55,7 +61,7 @@ const MOMENTS=[['morn','Bhiwandi workshop · the goods and the invoice go out'],
 /* the whole road as one tabletop model at 1:100, path-traced in Blender Cycles (tools/film/diorama.py) into 61 frames along one camera move;
    the papers of each step stand in front of each place. Scroll scrubs the frames. */
 function Film(){const st=$('.stage'),cv=$('#town');cv.style.display='';const small=innerWidth<720;
- const fr=Frames(cv,61,{dir:'/img/model/',v:'?v=2',cx:.62});let lastL='';
+ const fr=Frames(cv,61,{dir:'/img/model/',v:'?v=3',cx:.66,webp:true});let lastL='';
  document.body.classList.add('film');
  return {set(o){if(o.p!=null){fr.set(o);const tx=MOMENTS[Math.min(6,Math.round(o.p*6))][1];if(tx!==lastL){lastL=tx;const h=$('#hLive');if(h)h.textContent=tx}}},stop(){fr.stop()}}}
 try{town=Film()}catch(e){console.warn('film',e);try{town=Frames($('#town'),60)}catch(e2){fallback()}}
