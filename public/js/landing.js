@@ -21,13 +21,13 @@ function interest(late){if(late<=0)return 0;const m=Math.floor(late/30.4375),res
 const P=481440,late2int=late=>{if(late<=0)return 0;const m=Math.floor(late/30.4375);return P*(Math.pow(1+RED/12,m)*(1+RED*(late-m*30.4375)/365)-1)};
 /* the town is path-traced offline (Blender Cycles: physical sky, soft sun shadows, haze, subsurface skin and leaves, wet-road reflections)
    into 60 frames along one camera path; scrolling scrubs through them with a cross-fade, and the canvas engine takes over if they fail */
-function Frames(cv,n){const ctx=cv.getContext('2d'),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=small?'/img/town/m/':'/img/town/',imgs=new Array(n);let p=0,mx=0,my=0,tx=0,ty=0,raf=0,dead=false,fails=0;
+function Frames(cv,n,o={}){const ctx=cv.getContext('2d'),small=Math.min(innerWidth,innerHeight*1.6)<820,dir=o.dir?(small?o.dir+'m/':o.dir):(small?'/img/town/m/':'/img/town/'),VV=o.v||'?v=5',CX=small&&o.cx!=null?o.cx:.5,imgs=new Array(n);let p=0,mx=0,my=0,tx=0,ty=0,raf=0,dead=false,fails=0;
  const order=[];const seen=new Set();for(let s=16;s>=1;s=s>>1)for(let i=0;i<n;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}if(!seen.has(n-1))order.splice(1,0,n-1);
- let q=0;const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;kick();next()};im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+'.jpg?v=5'};
+ let q=0;const next=()=>{if(q>=order.length||dead)return;const i=order[q++],im=new Image();im.decoding='async';im.onload=()=>{imgs[i]=im;kick();next()};im.onerror=()=>{if(++fails>3&&!imgs.some(Boolean)){dead=true;fallback()}next()};im.src=dir+'f'+String(i).padStart(3,'0')+'.jpg'+VV};
  for(let k=0;k<3;k++)next();
  function near(i){for(let d=0;d<n;d++){if(imgs[i-d])return imgs[i-d];if(imgs[i+d])return imgs[i+d]}return null}
- function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);kick()}
- function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height)*1.06,w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)/2+tx*W*0.02,(H-h)/2+ty*H*0.02,w,h)}
+ function size(){const r=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(cv.clientWidth*r);cv.height=Math.round(cv.clientHeight*r);ctx.imageSmoothingQuality='high';kick()}
+ function cover(im,a){const W=cv.width,H=cv.height,k=Math.max(W/im.width,H/im.height)*1.06,w=im.width*k,h=im.height*k;ctx.globalAlpha=a;ctx.drawImage(im,(W-w)*CX+tx*W*0.015,(H-h)/2+ty*H*0.015,w,h)}
  function draw(){raf=0;if(dead)return;tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;const f=p*(n-1),a=Math.floor(f),t=f-a,A=near(a),B=near(Math.min(n-1,a+1));if(!A)return;ctx.globalAlpha=1;cover(A,1);if(B&&B!==A&&t>0.01)cover(B,t);ctx.globalAlpha=1;if(Math.abs(mx-tx)+Math.abs(my-ty)>0.002)kick()}
  function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw)}
  addEventListener('resize',size);addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-0.5);my=(e.clientY/innerHeight-0.5);kick()},{passive:true});size();
@@ -51,23 +51,13 @@ function startReal(){return fetch('/data/town.json?v=5').then(r=>{if(!r.ok)throw
 let WX='';0&&fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&longitude=73.0631&current=temperature_2m,weather_code&timezone=Asia%2FKolkata').then(r=>r.json()).then(d=>{const c=d.current;if(c)WX=Math.round(c.temperature_2m)+'°C'}).catch(()=>{});
 /* the street film: one Bhiwandi lane, path-traced in Blender Cycles at seven moments of the story, cross-faded by scroll with a slow drift,
    and a living clip of the street for the first moment. Built from our own 3D set (tools/film). */
-const MOMENTS=[['morn','Bhiwandi workshop · 8:40 am · the order is loaded'],['deliv','Buyer\'s plant, Chakan · Day 0 · delivered'],['noon','Buyer\'s office, Pune · Day 20 · waiting'],['late','CA\'s office, Thane · Day 46 · now late'],['dusk','Bhiwandi bypass · Day 60 · 6:50 pm · chasing'],['night','Facilitation Council · Day 76 · the case'],['next','Bhiwandi workshop · Day 91 · paid, next order']];
-function Film(){const st=$('.stage'),box=document.createElement('div');box.id='film';box.setAttribute('aria-hidden','true');st.insertBefore(box,st.firstChild);$('#town').style.display='none';
- const small=innerWidth<720,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,V5='?v=5',CEN={morn:60,deliv:60,noon:60,late:58,dusk:55,night:50,next:60};
- const im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(small)e.style.objectPosition=CEN[n]+'% 50%';if(i<2)e.src='/img/street/'+n+'.jpg'+V5;else e.dataset.src='/img/street/'+n+'.jpg'+V5;box.append(e);return e});
- const grain=document.createElement('div');grain.className='grain';box.append(grain);
- let p=0,at=-1,last=-9,live=null;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
- /* live 3D people and traffic over each place (WebGL); without it the stills stay */
- if(/dbg/.test(location.search))document.title='reduce='+reduce+' small='+small;
- if(!reduce&&window.__live3d)window.__live3d.then(m=>{try{live=m.start(box,{small});live.set(Math.max(0,at))}catch(e){console.warn('live 3d',e);m.log&&m.log('start fail',e.stack)}}).catch(()=>{});
- function paint(){const t=p*6;at=at<0?t:at+(t-at)*(reduce?1:.18);if(Math.abs(at-t)<.002)at=t;if(live)live.set(at);
-  if(Math.abs(at-last)<.001)return;last=at;let top=0;
-  im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;if(e._o!==o){e._o=o;e.style.opacity=o}});
-  im.forEach((e,i)=>{const hid=i<top-1||i>top;if((!hid||i===top+1)&&!e.src)e.src=e.dataset.src;e.style.visibility=hid?'hidden':''});
-  const h=$('#hLive'),tx=MOMENTS[Math.min(6,Math.round(at))][1];if(h.textContent!==tx)h.textContent=tx}
- let raf=0;function tick(){raf=0;const r=st.getBoundingClientRect();if(r.bottom>0&&!document.hidden)paint();if(Math.abs(at-p*6)>.002)raf=requestAnimationFrame(tick)}
- const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);document.addEventListener('visibilitychange',()=>{last=-9;kick()});
- document.body.classList.add('film');kick();return {set(o){if(o.p!=null){p=o.p;kick()}},stop(){}}}
+const MOMENTS=[['morn','Bhiwandi workshop · the goods and the invoice go out'],['deliv','Buyer\'s plant, Chakan · Day 0 · delivered, challan signed'],['noon','Buyer\'s office, Pune · due on Day 45, 18 Sep'],['late','CA\'s office, Thane · Day 46 · interest starts'],['dusk','Bhiwandi bypass · Day 60 · the reminder goes out'],['night','Facilitation Council · Day 76 · the case is filed'],['next','Back at the workshop · Day 91 · paid with interest']];
+/* the whole road as one tabletop model at 1:100, path-traced in Blender Cycles (tools/film/diorama.py) into 61 frames along one camera move;
+   the papers of each step stand in front of each place. Scroll scrubs the frames. */
+function Film(){const st=$('.stage'),cv=$('#town');cv.style.display='';const small=innerWidth<720;
+ const fr=Frames(cv,61,{dir:'/img/model/',v:'?v=1',cx:.62});let lastL='';
+ document.body.classList.add('film');
+ return {set(o){if(o.p!=null){fr.set(o);const tx=MOMENTS[Math.min(6,Math.round(o.p*6))][1];if(tx!==lastL){lastL=tx;const h=$('#hLive');if(h)h.textContent=tx}}},stop(){fr.stop()}}}
 try{town=Film()}catch(e){console.warn('film',e);try{town=Frames($('#town'),60)}catch(e2){fallback()}}
 if(0){const tall=innerHeight>innerWidth,src='/video/town-'+(tall?'tall':'wide')+'.mp4';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){if(town&&town.stop)town.stop();const c=Clip($('#town'),src);town=c;draw()}}).catch(()=>{})}
 const S=$('#story'),acts=$$('.act'),dock=$$('#dock button');const DAYS=[0,0,45,46,60,76,91];const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
