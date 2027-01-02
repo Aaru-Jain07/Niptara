@@ -127,6 +127,9 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 ## Features
 
+**New in v4.3**
+- **Every place moves.** Each of the seven places now plays its own living clip as you scroll to it: people walking with Rocketbox motion capture, autos and cars driving past, rendered in Blender Cycles with motion blur. Each clip then gets a camera pass that makes it read as filmed rather than drawn: a slow handheld sway, glow around bright lights, a touch of colour fringing at the edges, a vignette and moving film grain that is stronger in the shadows (`tools/film/clip3.py`, `tools/film/post3.py`). Clips are 1280 wide on computers and a 480 by 600 crop on phones; the still of each place shows until its clip starts. Reduced-motion settings get the stills only.
+
 **New in v4.2**
 - **Seven places, not one building.** Each scroll step of the landing film is a different place along the invoice's road, path-traced in Blender Cycles: Rekha's workshop lane in Bhiwandi as the tempo is loaded, the buyer's plant gate in Chakan on delivery day, the buyer's glass head office in Pune while the bill waits, the CA's first-floor office on a Thane street when it turns late, the godowns on the Bhiwandi bypass at dusk while she chases, the Facilitation Council's office at night when she files, and the workshop again on the morning she's paid. Scripts: `tools/film/places.py` and `tools/film/scene2.py`.
 - **Real people and cars.** The people are Microsoft Rocketbox scanned-style avatars (MIT) driven by Rocketbox's own motion-captured walking, phone, idle and paperwork movement, the way Vachan's street does it (`tools/film/rbx.py`). The cars are the Khronos CarConcept glTF model (CC BY 4.0), re-painted. The first moment's clip re-renders only the boxes around the walkers and traffic each frame (`tools/film/clip2.py`).

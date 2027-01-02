@@ -53,14 +53,17 @@ let WX='';0&&fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&long
    and a living clip of the street for the first moment. Built from our own 3D set (tools/film). */
 const MOMENTS=[['morn','Bhiwandi workshop · 8:40 am · the order is loaded'],['deliv','Buyer\'s plant, Chakan · Day 0 · delivered'],['noon','Buyer\'s office, Pune · Day 20 · waiting'],['late','CA\'s office, Thane · Day 46 · now late'],['dusk','Bhiwandi bypass · Day 60 · 6:50 pm · chasing'],['night','Facilitation Council · Day 76 · the case'],['next','Bhiwandi workshop · Day 91 · paid, next order']];
 function Film(){const st=$('.stage'),box=document.createElement('div');box.id='film';box.setAttribute('aria-hidden','true');st.insertBefore(box,st.firstChild);$('#town').style.display='none';
- const small=innerWidth<720,dir='/img/street/'+(small?'m/':''),im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(i<2)e.src=dir+n+'.jpg?v=3';else e.dataset.src=dir+n+'.jpg?v=3';box.append(e);return e});
- const V=document.createElement('video');Object.assign(V,{muted:true,loop:true,playsInline:true,preload:'auto'});V.setAttribute('aria-hidden','true');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- fetch('/img/street/street'+(small?'-small':'')+'.mp4?v=3',{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')&&!reduce){V.src=r.url;im[0].after(V);V.play().catch(()=>{});V.onplaying=()=>V.classList.add('on')}}).catch(()=>{});
+ const small=innerWidth<720,dir='/img/street/'+(small?'m/':''),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,V4='?v=4';
+ const im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(i<2)e.src=dir+n+'.jpg'+V4;else e.dataset.src=dir+n+'.jpg'+V4;box.append(e);return e});
+ /* each place has its own living clip: people walking, traffic, a handheld camera */
+ const vs=MOMENTS.map(([n],i)=>{const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'none'});v.setAttribute('muted','');v.setAttribute('aria-hidden','true');v.dataset.src='/img/street/v/'+(small?'m-':'')+n+'.mp4'+V4;v.onplaying=()=>v.classList.add('on');im[i].after(v);return v});
  let p=0,at=0;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
  function paint(){const now=performance.now()/1000;at+=(p*6-at)*(reduce?1:.12);let top=0;
-  im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;e.style.opacity=o;if(!e.src&&i<=Math.ceil(at)+2)e.src=e.dataset.src;
-   const k=Math.min(1,Math.max(0,at-i+.5)),z=reduce?1.02:1.03+.06*k,dx=reduce?0:Math.sin(now*.43+i)*.12+Math.sin(now*.91+1)*.05,dy=reduce?0:Math.cos(now*.37+i)*.1,f=`translate3d(${dx}%,${dy}%,0) scale(${z})`;e.style.transform=f;if(!i)V.style.transform=f});
-  im.forEach((e,i)=>{e.style.visibility=i<top-1||i>top?'hidden':''});V.style.visibility=top>0?'hidden':'';if(V.src){if(at>.6&&!V.paused)V.pause();else if(at<=.6&&V.paused&&!document.hidden)V.play().catch(()=>{})}
+  im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;e.style.opacity=o;vs[i].style.opacity=vs[i].classList.contains('on')?o:0;if(!e.src&&i<=Math.ceil(at)+2)e.src=e.dataset.src;
+   if(!reduce&&!vs[i].src&&Math.abs(i-at)<1.6)vs[i].src=vs[i].dataset.src;
+   const k=Math.min(1,Math.max(0,at-i+.5)),z=reduce?1.02:1.03+.05*k,dx=reduce?0:Math.sin(now*.43+i)*.1,dy=reduce?0:Math.cos(now*.37+i)*.08,f=`translate3d(${dx}%,${dy}%,0) scale(${z})`;e.style.transform=f;vs[i].style.transform=f});
+  im.forEach((e,i)=>{const hid=i<top-1||i>top;e.style.visibility=hid?'hidden':'';const v=vs[i];v.style.visibility=hid?'hidden':'';
+   if(v.src){if(hid||document.hidden){if(!v.paused)v.pause()}else if(v.paused)v.play().catch(()=>{})}});
   const h=$('#hLive'),t=MOMENTS[Math.min(6,Math.round(at))][1];if(h.textContent!==t)h.textContent=t}
  (function loop(){const r=st.getBoundingClientRect();if(r.bottom>0&&!document.hidden)paint();requestAnimationFrame(loop)})();
  document.body.classList.add('film');return {set(o){if(o.p!=null)p=o.p},stop(){}}}
