@@ -53,7 +53,7 @@ let WX='';0&&fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&long
    and a living clip of the street for the first moment. Built from our own 3D set (tools/film). */
 const MOMENTS=[['morn','Bhiwandi · 8:40 am · the order is loaded'],['deliv','Day 0 · 10:15 am · delivered'],['noon','Day 20 · 1:00 pm · waiting'],['late','Day 46 · 5:20 pm · now late'],['dusk','Day 60 · 6:50 pm · chasing'],['night','Day 76 · 9:30 pm · the case'],['next','Day 91 · 8:30 am · paid, next order']];
 function Film(){const st=$('.stage'),box=document.createElement('div');box.id='film';box.setAttribute('aria-hidden','true');st.insertBefore(box,st.firstChild);$('#town').style.display='none';
- const small=innerWidth<720,dir='/img/street/'+(small?'m/':''),im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(i<2)e.src=dir+n+'.jpg?v=1';else e.dataset.src=dir+n+'.jpg?v=1';box.append(e);return e});
+ const small=innerWidth<720,dir='/img/street/'+(small?'m/':''),im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(i<2)e.src=dir+n+'.jpg?v=2';else e.dataset.src=dir+n+'.jpg?v=2';box.append(e);return e});
  const V=document.createElement('video');Object.assign(V,{muted:true,loop:true,playsInline:true,preload:'auto'});V.setAttribute('aria-hidden','true');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  fetch('/img/street/street'+(small?'-small':'')+'.mp4',{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')&&!reduce){V.src=r.url;im[0].after(V);V.play().catch(()=>{});V.onplaying=()=>V.classList.add('on')}}).catch(()=>{});
  let p=0,at=0;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
