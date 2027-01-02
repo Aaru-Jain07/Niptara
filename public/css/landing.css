@@ -151,3 +151,9 @@ body.film .stage .credit{display:block}
 body.film .stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(246,240,228,.72) 0%,rgba(246,240,228,.38) 32%,rgba(246,240,228,0) 56%)}
 @media (max-width:700px){body.film .stage::after{background:linear-gradient(180deg,rgba(246,240,228,.1),rgba(246,240,228,.7) 62%)}}
 @media (max-width:700px){body.film .stage .credit{display:none}}
+
+/* real faces in place of the drawn figures */
+img.face{border-radius:50%;object-fit:cover;object-position:50% 28%;background:#e9dcc4;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(16,52,59,.18)}
+.seats img.face{width:56px;height:56px;margin-bottom:4px}
+img.av.face{width:48px;height:48px;flex:none}
+@media (max-width:720px){.seats img.face{width:46px;height:46px}}

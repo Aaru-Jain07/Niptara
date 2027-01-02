@@ -36,7 +36,7 @@ body.realtown .world .fb{display:none}
 .hidden{display:none}
 .dem{padding:18px 20px}.dem h2{font-size:17px;margin:0 0 4px}.dem>p{margin:0 0 10px;color:var(--ink2);font-size:14px}
 .acct{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer;text-align:left;width:100%}
-.acct:hover{border-color:var(--saff)}.acct .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.acct:hover{border-color:var(--saff)}.acct .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;object-fit:cover;object-position:50% 28%;background:#e9dcc4}
 .acct b{display:block}.acct small{color:var(--ink2);font-size:13px;display:block;line-height:1.35}.acct .go{font-weight:600;font-size:14px;white-space:nowrap}
 @media (max-width:900px){.split{grid-template-columns:1fr}.world{position:fixed;inset:0;z-index:0}.world .cap,.world .credit{display:none}.world .live{top:66px;left:12px}.side{position:relative;z-index:1;padding:110px 14px 30px;max-width:520px;margin:0 auto;width:100%}.auth,.dem{background:rgba(255,252,246,.96)}}
 </style>
@@ -66,9 +66,9 @@ body.realtown .world .fb{display:none}
  </section>
  <section class="dem card" aria-labelledby="dh" id="demos">
   <h2 id="dh">Demo accounts</h2><p>Sign in as one of three sample businesses. No password. Real law and real sums, dates move with today.</p>
-  <button class="acct" data-demo="supplier"><span class="av" style="background:#c8742a">R</span><span><b>Rekha · supplier</b><small>Shreeji Precision Works, Bhiwandi. ₹15.6 lakh overdue from 5 buyers.</small></span><span class="go">Sign in →</span></button>
-  <button class="acct" data-demo="buyer"><span class="av" style="background:#1b6f73">V</span><span><b>Vikram · buyer</b><small>Orion Autoparts, Pune. 8 MSME bills, one paying week.</small></span><span class="go">Sign in →</span></button>
-  <button class="acct" data-demo="ca"><span class="av" style="background:#2e8b57">N</span><span><b>Neha · CA</b><small>Joshi &amp; Associates. Two supplier clients and one buyer.</small></span><span class="go">Sign in →</span></button>
+  <button class="acct" data-demo="supplier"><img class="av face" src="/img/people/rekha.jpg" alt="" width="44" height="44"><span><b>Rekha · supplier</b><small>Shreeji Precision Works, Bhiwandi. ₹15.6 lakh overdue from 5 buyers.</small></span><span class="go">Sign in →</span></button>
+  <button class="acct" data-demo="buyer"><img class="av face" src="/img/people/vikram.jpg" alt="" width="44" height="44"><span><b>Vikram · buyer</b><small>Orion Autoparts, Pune. 8 MSME bills, one paying week.</small></span><span class="go">Sign in →</span></button>
+  <button class="acct" data-demo="ca"><img class="av face" src="/img/people/neha.jpg" alt="" width="44" height="44"><span><b>Neha · CA</b><small>Joshi &amp; Associates. Two supplier clients and one buyer.</small></span><span class="go">Sign in →</span></button>
  </section>
  </main>
 </div>

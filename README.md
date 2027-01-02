@@ -127,8 +127,13 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 ## Features
 
+**New in v4.2**
+- **Seven places, not one building.** Each scroll step of the landing film is a different place along the invoice's road, path-traced in Blender Cycles: Rekha's workshop lane in Bhiwandi as the tempo is loaded, the buyer's plant gate in Chakan on delivery day, the buyer's glass head office in Pune while the bill waits, the CA's first-floor office on a Thane street when it turns late, the godowns on the Bhiwandi bypass at dusk while she chases, the Facilitation Council's office at night when she files, and the workshop again on the morning she's paid. Scripts: `tools/film/places.py` and `tools/film/scene2.py`.
+- **Real people and cars.** The people are Microsoft Rocketbox scanned-style avatars (MIT) driven by Rocketbox's own motion-captured walking, phone, idle and paperwork movement, the way Vachan's street does it (`tools/film/rbx.py`). The cars are the Khronos CarConcept glTF model (CC BY 4.0), re-painted. The first moment's clip re-renders only the boxes around the walkers and traffic each frame (`tools/film/clip2.py`).
+- **Real faces in the "Who are you?" picker**, the demo cards, the Open demos list and the sign-in page: Rekha, Vikram and Neha rendered from the same avatars in place of the drawn figures.
+
 **New in v4.1**
-- **The street film.** The landing's scroll is now one Bhiwandi lane of small workshops, path-traced in Blender Cycles at seven moments of the story, from the morning the order is loaded onto a tempo to the morning it is paid, with a slow drift and a living clip of people and autos for the first moment. The set is built from Vachan's street code (our own), with stand-in surface textures made by `tools/film/mktex.py`, shop signs for sample MSMEs, and our own people and vehicles (`tools/film/life.py`). Scripts: `tools/film/`.
+- **The street film.** (Replaced in v4.2 by seven places.) The landing's scroll was one Bhiwandi lane of small workshops, path-traced in Blender Cycles at seven moments of the story, from the morning the order is loaded onto a tempo to the morning it is paid, with a slow drift and a living clip of people and autos for the first moment. The set is built from Vachan's street code (our own), with stand-in surface textures made by `tools/film/mktex.py`, shop signs for sample MSMEs, and our own people and vehicles (`tools/film/life.py`). Scripts: `tools/film/`.
 - **Open demos** button in the hero: it asks which person you want to be (Rekha, Vikram or Neha) and opens that demo.
 - The live real-buildings town now sits behind the sign-in page.
 
@@ -177,3 +182,6 @@ Python 3 standard library (no installs), vanilla JavaScript, SVG and Canvas 2D (
 ## Team Mariners
 
 Aaradhya Jain (lead) · Aaditya Kore · Vivan Chheda · Vivaan Bhimani
+
+
+Credits for the film: people and movement from Microsoft Rocketbox (MIT, Copyright (c) 2020 Microsoft); cars from the Khronos glTF Sample Assets "Car Concept" (CC BY 4.0, logos excluded); fonts Mukta (SIL OFL 1.1). Buildings, signs, tempos and autos are our own models; every business shown is a sample.
