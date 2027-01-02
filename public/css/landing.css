@@ -157,3 +157,5 @@ img.face{border-radius:50%;object-fit:cover;object-position:50% 28%;background:#
 .seats img.face{width:56px;height:56px;margin-bottom:4px}
 img.av.face{width:48px;height:48px;flex:none}
 @media (max-width:720px){.seats img.face{width:46px;height:46px}}
+/* the place label sits under the day counter on wide screens, clear of the headline */
+@media (min-width:701px){body.film .stage .live{left:auto;right:18px;top:146px}}
