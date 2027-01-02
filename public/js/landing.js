@@ -53,20 +53,20 @@ let WX='';0&&fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&long
    and a living clip of the street for the first moment. Built from our own 3D set (tools/film). */
 const MOMENTS=[['morn','Bhiwandi workshop · 8:40 am · the order is loaded'],['deliv','Buyer\'s plant, Chakan · Day 0 · delivered'],['noon','Buyer\'s office, Pune · Day 20 · waiting'],['late','CA\'s office, Thane · Day 46 · now late'],['dusk','Bhiwandi bypass · Day 60 · 6:50 pm · chasing'],['night','Facilitation Council · Day 76 · the case'],['next','Bhiwandi workshop · Day 91 · paid, next order']];
 function Film(){const st=$('.stage'),box=document.createElement('div');box.id='film';box.setAttribute('aria-hidden','true');st.insertBefore(box,st.firstChild);$('#town').style.display='none';
- const small=innerWidth<720,dir='/img/street/'+(small?'m/':''),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,V4='?v=4';
- const im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(i<2)e.src=dir+n+'.jpg'+V4;else e.dataset.src=dir+n+'.jpg'+V4;box.append(e);return e});
- /* each place has its own living clip: people walking, traffic, a handheld camera */
- const vs=MOMENTS.map(([n],i)=>{const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'none'});v.setAttribute('muted','');v.setAttribute('aria-hidden','true');v.dataset.src='/img/street/v/'+(small?'m-':'')+n+'.mp4'+V4;v.onplaying=()=>v.classList.add('on');im[i].after(v);return v});
- let p=0,at=0;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
- function paint(){const now=performance.now()/1000;at+=(p*6-at)*(reduce?1:.12);let top=0;
-  im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;e.style.opacity=o;vs[i].style.opacity=vs[i].classList.contains('on')?o:0;if(!e.src&&i<=Math.ceil(at)+2)e.src=e.dataset.src;
-   if(!reduce&&!vs[i].src&&Math.abs(i-at)<1.6)vs[i].src=vs[i].dataset.src;
-   const k=Math.min(1,Math.max(0,at-i+.5)),z=reduce?1.02:1.03+.05*k,dx=reduce?0:Math.sin(now*.43+i)*.1,dy=reduce?0:Math.cos(now*.37+i)*.08,f=`translate3d(${dx}%,${dy}%,0) scale(${z})`;e.style.transform=f;vs[i].style.transform=f});
-  im.forEach((e,i)=>{const hid=i<top-1||i>top;e.style.visibility=hid?'hidden':'';const v=vs[i];v.style.visibility=hid?'hidden':'';
-   if(v.src){if(hid||document.hidden){if(!v.paused)v.pause()}else if(v.paused)v.play().catch(()=>{})}});
-  const h=$('#hLive'),t=MOMENTS[Math.min(6,Math.round(at))][1];if(h.textContent!==t)h.textContent=t}
- (function loop(){const r=st.getBoundingClientRect();if(r.bottom>0&&!document.hidden)paint();requestAnimationFrame(loop)})();
- document.body.classList.add('film');return {set(o){if(o.p!=null)p=o.p},stop(){}}}
+ const small=innerWidth<720,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,V5='?v=5',CEN={morn:60,deliv:60,noon:60,late:58,dusk:55,night:50,next:60};
+ const im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(small)e.style.objectPosition=CEN[n]+'% 50%';if(i<2)e.src='/img/street/'+n+'.jpg'+V5;else e.dataset.src='/img/street/'+n+'.jpg'+V5;box.append(e);return e});
+ const grain=document.createElement('div');grain.className='grain';box.append(grain);
+ let p=0,at=-1,last=-9,live=null;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
+ /* live 3D people and traffic over each place (WebGL); without it the stills stay */
+ if(!reduce&&window.__live3d)window.__live3d.then(m=>{try{live=m.start(box,{small});live.set(Math.max(0,at))}catch(e){console.warn('live 3d',e)}}).catch(()=>{});
+ function paint(){const t=p*6;at=at<0?t:at+(t-at)*(reduce?1:.18);if(Math.abs(at-t)<.002)at=t;if(live)live.set(at);
+  if(Math.abs(at-last)<.001)return;last=at;let top=0;
+  im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;if(e._o!==o){e._o=o;e.style.opacity=o}});
+  im.forEach((e,i)=>{const hid=i<top-1||i>top;if((!hid||i===top+1)&&!e.src)e.src=e.dataset.src;e.style.visibility=hid?'hidden':''});
+  const h=$('#hLive'),tx=MOMENTS[Math.min(6,Math.round(at))][1];if(h.textContent!==tx)h.textContent=tx}
+ let raf=0;function tick(){raf=0;const r=st.getBoundingClientRect();if(r.bottom>0&&!document.hidden)paint();if(Math.abs(at-p*6)>.002)raf=requestAnimationFrame(tick)}
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);document.addEventListener('visibilitychange',()=>{last=-9;kick()});
+ document.body.classList.add('film');kick();return {set(o){if(o.p!=null){p=o.p;kick()}},stop(){}}}
 try{town=Film()}catch(e){console.warn('film',e);try{town=Frames($('#town'),60)}catch(e2){fallback()}}
 if(0){const tall=innerHeight>innerWidth,src='/video/town-'+(tall?'tall':'wide')+'.mp4';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){if(town&&town.stop)town.stop();const c=Clip($('#town'),src);town=c;draw()}}).catch(()=>{})}
 const S=$('#story'),acts=$$('.act'),dock=$$('#dock button');const DAYS=[0,0,45,46,60,76,91];const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
