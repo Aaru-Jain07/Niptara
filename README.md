@@ -127,6 +127,11 @@ Payments clear principal first; each rupee that came late earned interest until 
 
 ## Features
 
+**New in v4.1**
+- **The street film.** The landing's scroll is now one Bhiwandi lane of small workshops, path-traced in Blender Cycles at seven moments of the story, from the morning the order is loaded onto a tempo to the morning it is paid, with a slow drift and a living clip of people and autos for the first moment. The set is built from Vachan's street code (our own), with stand-in surface textures made by `tools/film/mktex.py`, shop signs for sample MSMEs, and our own people and vehicles (`tools/film/life.py`). Scripts: `tools/film/`.
+- **Open demos** button in the hero: it asks which person you want to be (Rekha, Vikram or Neha) and opens that demo.
+- The live real-buildings town now sits behind the sign-in page.
+
 **New in v4**
 - **The real town, live.** The landing draws 1,975 real building outlines and heights for Bhiwandi, Ghodbunder Road in Thane and CBD Belapur from Overture Maps (OpenStreetMap, Google Open Buildings, Microsoft), over Esri satellite imagery, lit by the sun where it actually stands at that minute. At night the streets darken and windows light up. The place, time and today's Bhiwandi temperature (Open-Meteo) show live. Buildings with no published height are drawn low, never guessed tall. The firms on it are samples. The Blender frames stay as the fallback.
 - **Demo accounts** on the landing and the sign-in page: Rekha (supplier), Vikram (buyer), Neha (CA), one tap, no password.

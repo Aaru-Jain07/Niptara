@@ -48,10 +48,24 @@ function startReal(){return fetch('/data/town.json?v=5').then(r=>{if(!r.ok)throw
  real=NTREAL.create($('#town'),d,{pins:[{area:'bhiwandi',x:4,y:-73,z:26,label:'Supplier’s workshop (sample firm)'},{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'},{area:'belapur',x:6,y:12,z:30,label:'CBD Belapur',color:'#1f9d6a'}],
   onSun:(S,area)=>{const el=Math.round(S.el*180/Math.PI);const now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const t=`${PLACE[area]} · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;const h=$('#hLive');if(h&&h.dataset.t!==t){h.dataset.t=t;h.textContent=t+(WX?' · '+WX:'')}}});
  document.body.classList.add('realtown');town={set(o){const i=Math.min(6,Math.round(o.p*6));if(i!==lastShot){lastShot=i;real.go(SHOTS[i])}}};draw()}).catch(e=>{console.warn('real town',e)})}
-let WX='';fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&longitude=73.0631&current=temperature_2m,weather_code&timezone=Asia%2FKolkata').then(r=>r.json()).then(d=>{const c=d.current;if(c)WX=Math.round(c.temperature_2m)+'°C'}).catch(()=>{});
-try{town=Frames($('#town'),60)}catch(e){fallback()}
-if(window.NTREAL)startReal();
-{const tall=innerHeight>innerWidth,src='/video/town-'+(tall?'tall':'wide')+'.mp4';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){if(town&&town.stop)town.stop();const c=Clip($('#town'),src);town=c;draw()}}).catch(()=>{})}
+let WX='';0&&fetch('https://api.open-meteo.com/v1/forecast?latitude=19.2967&longitude=73.0631&current=temperature_2m,weather_code&timezone=Asia%2FKolkata').then(r=>r.json()).then(d=>{const c=d.current;if(c)WX=Math.round(c.temperature_2m)+'°C'}).catch(()=>{});
+/* the street film: one Bhiwandi lane, path-traced in Blender Cycles at seven moments of the story, cross-faded by scroll with a slow drift,
+   and a living clip of the street for the first moment. Built from our own 3D set (tools/film). */
+const MOMENTS=[['morn','Bhiwandi · 8:40 am · the order is loaded'],['deliv','Day 0 · 10:15 am · delivered'],['noon','Day 20 · 1:00 pm · waiting'],['late','Day 46 · 5:20 pm · now late'],['dusk','Day 60 · 6:50 pm · chasing'],['night','Day 76 · 9:30 pm · the case'],['next','Day 91 · 8:30 am · paid, next order']];
+function Film(){const st=$('.stage'),box=document.createElement('div');box.id='film';box.setAttribute('aria-hidden','true');st.insertBefore(box,st.firstChild);$('#town').style.display='none';
+ const small=innerWidth<720,dir='/img/street/'+(small?'m/':''),im=MOMENTS.map(([n],i)=>{const e=new Image();e.alt='';e.decoding='async';if(i<2)e.src=dir+n+'.jpg?v=1';else e.dataset.src=dir+n+'.jpg?v=1';box.append(e);return e});
+ const V=document.createElement('video');Object.assign(V,{muted:true,loop:true,playsInline:true,preload:'auto'});V.setAttribute('aria-hidden','true');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ fetch('/img/street/street'+(small?'-small':'')+'.mp4',{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')&&!reduce){V.src=r.url;im[0].after(V);V.play().catch(()=>{});V.onplaying=()=>V.classList.add('on')}}).catch(()=>{});
+ let p=0,at=0;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
+ function paint(){const now=performance.now()/1000;at+=(p*6-at)*(reduce?1:.12);let top=0;
+  im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;e.style.opacity=o;if(!e.src&&i<=Math.ceil(at)+2)e.src=e.dataset.src;
+   const k=Math.min(1,Math.max(0,at-i+.5)),z=reduce?1.02:1.03+.06*k,dx=reduce?0:Math.sin(now*.43+i)*.12+Math.sin(now*.91+1)*.05,dy=reduce?0:Math.cos(now*.37+i)*.1,f=`translate3d(${dx}%,${dy}%,0) scale(${z})`;e.style.transform=f;if(!i)V.style.transform=f});
+  im.forEach((e,i)=>{e.style.visibility=i<top-1||i>top?'hidden':''});V.style.visibility=top>0?'hidden':'';if(V.src){if(at>.6&&!V.paused)V.pause();else if(at<=.6&&V.paused&&!document.hidden)V.play().catch(()=>{})}
+  const h=$('#hLive'),t=MOMENTS[Math.min(6,Math.round(at))][1];if(h.textContent!==t)h.textContent=t}
+ (function loop(){const r=st.getBoundingClientRect();if(r.bottom>0&&!document.hidden)paint();requestAnimationFrame(loop)})();
+ document.body.classList.add('film');return {set(o){if(o.p!=null)p=o.p},stop(){}}}
+try{town=Film()}catch(e){console.warn('film',e);try{town=Frames($('#town'),60)}catch(e2){fallback()}}
+if(0){const tall=innerHeight>innerWidth,src='/video/town-'+(tall?'tall':'wide')+'.mp4';fetch(src,{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){if(town&&town.stop)town.stop();const c=Clip($('#town'),src);town=c;draw()}}).catch(()=>{})}
 const S=$('#story'),acts=$$('.act'),dock=$$('#dock button');const DAYS=[0,0,45,46,60,76,91];const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 let cur=-1,tk=false;
 function draw(){tk=false;const r=S.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));$('#prog').style.width=(p*100)+'%';
@@ -119,3 +133,6 @@ const FQ=[['Who does the law protect?','Micro and small enterprises registered o
 ['What did the 2026 amendment change?','Parliament passed the MSMED (Amendment) Bill in August 2026: mediation within 90 days, awards within 90 days of pleadings, 50% release if a buyer\'s challenge is pending over six months, and recovery as land revenue. Niptara shows these once they are in force; check the date with your CA.']];
 $('#faqList').innerHTML=FQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 })();
+
+/* Open demos: ask which person, then open that demo */
+{const d=document.getElementById('demoPick');const open=()=>{if(d.showModal)d.showModal();else location.hash='demos'};document.querySelectorAll('#openDemos,[data-open-demos]').forEach(b=>b.addEventListener('click',open));d.addEventListener('click',e=>{if(e.target===d)d.close()})}
