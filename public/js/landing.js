@@ -58,7 +58,8 @@ function Film(){const st=$('.stage'),box=document.createElement('div');box.id='f
  const grain=document.createElement('div');grain.className='grain';box.append(grain);
  let p=0,at=-1,last=-9,live=null;const E=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
  /* live 3D people and traffic over each place (WebGL); without it the stills stay */
- if(!reduce&&window.__live3d)window.__live3d.then(m=>{try{live=m.start(box,{small});live.set(Math.max(0,at))}catch(e){console.warn('live 3d',e)}}).catch(()=>{});
+ if(/dbg/.test(location.search))document.title='reduce='+reduce+' small='+small;
+ if(!reduce&&window.__live3d)window.__live3d.then(m=>{try{live=m.start(box,{small});live.set(Math.max(0,at))}catch(e){console.warn('live 3d',e);m.log&&m.log('start fail',e.stack)}}).catch(()=>{});
  function paint(){const t=p*6;at=at<0?t:at+(t-at)*(reduce?1:.18);if(Math.abs(at-t)<.002)at=t;if(live)live.set(at);
   if(Math.abs(at-last)<.001)return;last=at;let top=0;
   im.forEach((e,i)=>{const o=i?E(i-.55,i-.35,at):1;if(o>.001)top=i;if(e._o!==o){e._o=o;e.style.opacity=o}});

@@ -13,8 +13,12 @@ const LIGHT={morn:{s:2.2,sc:0xffe2c0,h:1.1,hc:0xcfe0ff,g:0x8a7a66,e:1.0,sh:.22},
  dusk:{s:.7,sc:0xff9a5a,h:.6,hc:0x9fb0d8,g:0x5a4a40,e:1.15,sh:.12},night:{s:0,sc:0xffd9a0,h:.22,hc:0x6f84b8,g:0x2a241e,e:1.3,sh:.1,lamp:1.6},next:{s:2.2,sc:0xffe2c0,h:1.1,hc:0xcfe0ff,g:0x8a7a66,e:1.0,sh:.22}};
 const PEOPLE=['m17','f10','wood','m07','f11','m10'];
 
+const DBG=/dbg/.test(location.search);let dbgEl=null;
+export function log(...a){if(!DBG)return;if(!dbgEl){dbgEl=document.createElement('pre');dbgEl.id='dbg3d';dbgEl.style.cssText='position:fixed;left:8px;top:70px;z-index:9999;background:#000c;color:#0f0;font:11px monospace;padding:6px;max-width:520px;white-space:pre-wrap;pointer-events:none';document.body.append(dbgEl)}dbgEl.textContent+=a.join(' ')+'\n'}
+if(DBG){addEventListener('error',e=>log('ERR',e.message,e.filename,e.lineno));addEventListener('unhandledrejection',e=>log('REJ',String(e.reason&&e.reason.stack||e.reason)))}
 export function start(box,{small}){
-  let cams=null,cur=-1,want=0,fade=0,alive=true,lastT=performance.now(),need=true;
+  log('start small='+small);
+  let nF=0,cams=null,cur=-1,want=0,fade=0,alive=true,lastT=performance.now(),need=true;
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.25:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.AgXToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -74,10 +78,11 @@ void main() {
     const vis=box.getBoundingClientRect().bottom>0&&!document.hidden;const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!vis||!cams)return;
     const i=Math.max(0,Math.min(6,Math.round(want)));if(i!==cur)place(i);
     const a=Math.max(0,1-Math.abs(want-i)*3.2);if(Math.abs(a-fade)>.01){fade=a;cv.style.opacity=a}
-    if(a<=0)return;step(dt);renderer.render(scene,camera)}
+    if(a<=0)return;step(dt);renderer.render(scene,camera);if(DBG&&(++nF%120===1))log('f'+nF,'cur',cur,'want',want.toFixed(2),'op',fade.toFixed(2),'movers',movers.length,'calls',renderer.info.render.calls,'tris',renderer.info.render.triangles,'x0',movers[0]?movers[0].x.toFixed(1):'-')}
   addEventListener('resize',fit);
-  fetch(BASE+'cams.json'+V).then(r=>r.json()).then(async j=>{cams=j;place(Math.round(want));requestAnimationFrame(frame);
-    const people=await Promise.all(PEOPLE.slice(0,small?4:6).map(k=>load('p_'+k+'.glb').then(g=>models['p_'+k]=g).catch(()=>{})));spawn();layout();
-    await Promise.all(['v_auto','v_tempo','v_car'].map(k=>load(k+'.glb').then(g=>models[k]=g).catch(()=>{})));traffic()});
+  log('gl',renderer.capabilities.isWebGL2,renderer.getContext().getParameter(renderer.getContext().VERSION));
+  fetch(BASE+'cams.json'+V).then(r=>r.json()).then(async j=>{cams=j;log('cams',Object.keys(j).length);place(Math.round(want));requestAnimationFrame(frame);
+    const people=await Promise.all(PEOPLE.slice(0,small?4:6).map(k=>load('p_'+k+'.glb').then(g=>models['p_'+k]=g).catch(e=>log('glb fail',k,e&&e.message))));log('people',Object.keys(models).join(','));spawn();layout();
+    await Promise.all(['v_auto','v_tempo','v_car'].map(k=>load(k+'.glb').then(g=>models[k]=g).catch(e=>log('glb fail',k,e&&e.message))));log('veh',Object.keys(models).join(','));traffic()}).catch(e=>log('load fail',e&&e.stack||e));
   return {set(at){want=at},stop(){alive=false;cv.remove()}};
 }

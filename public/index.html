@@ -214,7 +214,7 @@
 </form></dialog>
 <script src="/js/i18n.js?v=5"></script><script src="/js/common.js?v=5"></script><script src="/js/glossary.js?v=5"></script><script src="/js/scene3d.js?v=5"></script><script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>
 <script>window.__live3d=new Promise((res,rej)=>{window.__live3dRes=res;window.__live3dRej=rej})</script>
-<script type="module">import("/js/street3d.js?v=1").then(m=>window.__live3dRes(m)).catch(e=>{console.warn("live 3d unavailable",e);window.__live3dRej(e)})</script>
-<script src="/js/landing.js?v=12"></script>
+<script type="module">import("/js/street3d.js?v=2").then(m=>window.__live3dRes(m)).catch(e=>{console.warn("live 3d unavailable",e);if(/dbg/.test(location.search))document.title="IMPORT FAIL "+e.message;window.__live3dRej(e)})</script>
+<script src="/js/landing.js?v=13"></script>
 </body>
 </html>
