@@ -150,3 +150,4 @@ body.film .stage .live,body.film .stage .credit{display:flex}
 body.film .stage .credit{display:block}
 body.film .stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(246,240,228,.72) 0%,rgba(246,240,228,.38) 32%,rgba(246,240,228,0) 56%)}
 @media (max-width:700px){body.film .stage::after{background:linear-gradient(180deg,rgba(246,240,228,.1),rgba(246,240,228,.7) 62%)}}
+@media (max-width:700px){body.film .stage .credit{display:none}}
