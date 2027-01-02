@@ -14,7 +14,7 @@ const ic={
  yes:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e6f4ee"/><path d="M16 25l6 6 11-13" fill="none" stroke="#1f9d6a" stroke-width="3.5" stroke-linecap="round"/></svg>',
  no:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#fbe8eb"/><path d="M17 17l14 14M31 17L17 31" stroke="#d1495b" stroke-width="3.5" stroke-linecap="round"/></svg>',
  maybe:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e3ebf8"/><path d="M19 19a5 5 0 1 1 7 5c-2 1-2 2-2 4M24 33v1" fill="none" stroke="#1b6f73" stroke-width="3" stroke-linecap="round"/></svg>'};
-const BG={supplier:'/img/town/f010.jpg',buyer:'/img/town/f030.jpg',ca:'/img/town/f050.jpg',none:'/img/town/f000.jpg'};
+const BG={supplier:'/img/model/f000.jpg',buyer:'/img/model/f020.jpg',ca:'/img/model/f030.jpg',none:'/img/model/f056.jpg'};
 const A={};let i=0;
 const FLOWS={
  supplier:[

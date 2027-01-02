@@ -10,10 +10,10 @@
 <style>
 body{min-height:100vh;background:var(--paper)}
 .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(380px,.85fr);min-height:100vh}
-.world{position:relative;overflow:hidden;background:#d9e4dc}
+.world{position:relative;overflow:hidden;background:#1c2320}
 .world canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.world .fb{position:absolute;inset:0;background:url(/img/town/f005.jpg) center/cover no-repeat}
-body.realtown .world .fb{display:none}
+.world .fb{position:absolute;inset:0;background:url(/img/model/f056.jpg) center/cover no-repeat}
+.world canvas{display:none!important}
 .world .cap{position:absolute;left:22px;bottom:22px;right:22px;z-index:2;max-width:520px;background:rgba(255,252,246,.92);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .world .cap b{display:block;font-size:17px;margin-bottom:2px}.world .cap p{margin:0;color:var(--ink2);font-size:14px}
 .world .live{position:absolute;left:22px;top:74px;z-index:2;margin:0;padding:6px 12px;border-radius:99px;background:rgba(255,252,246,.92);border:1px solid var(--line);font-size:12px}
@@ -44,8 +44,8 @@ body.realtown .world .fb{display:none}
 <body>
 <div class="top"><a class="back" href="/">← <span data-t="back">Back</span></a><select class="lang" aria-label="Language"></select></div>
 <div class="split">
- <div class="world" aria-hidden="true"><div class="fb"></div><canvas id="bg"></canvas><p class="live mono" id="hLive">Thane · live</p>
-  <div class="cap"><b>Ghodbunder Road, Thane, right now</b><p>Real buildings from map data, lit by the sun as it stands this minute. Most large buyers of small firms sit in towers like these.</p></div>
+ <div class="world" aria-hidden="true"><div class="fb"></div><canvas id="bg"></canvas><p class="live mono" id="hLive" hidden>Thane · live</p>
+  <div class="cap"><b>One invoice, six places</b><p>The model road from the landing: the Bhiwandi workshop, the buyer's plant and office, the CA, the chase and the Facilitation Council.</p></div>
   <p class="credit mono">Buildings: Overture Maps (OSM, Google, Microsoft) · Imagery: Esri, Maxar, Earthstar Geographics</p></div>
  <main class="side">
  <section class="auth card plus" aria-labelledby="h">
@@ -96,7 +96,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const email=$('#e
  catch(err){if(err.data&&err.data.local){store.set('mode','local');store.set('email',email);toast('Accounts are off on this server, so your work stays in this browser.');setTimeout(()=>location.href='/app',900)}else $('#err').textContent=err.message}
  finally{$('#go').disabled=false}});
 fetch('/api/health').then(r=>r.json()).then(h=>{if(h.store==='none')$('#off').classList.remove('hidden')}).catch(()=>{});
-try{fetch('/data/town.json?v=5').then(r=>r.json()).then(d=>{const one={thane:d.thane};const rt=NTREAL.create($('#bg'),one,{pins:[{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'}],onSun:(S)=>{const el=Math.round(S.el*180/Math.PI),now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const h=$('#hLive'),tx=`Thane · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;if(h.textContent!==tx)h.textContent=tx}});
+if(0)try{fetch('/data/town.json?v=5').then(r=>r.json()).then(d=>{const one={thane:d.thane};const rt=NTREAL.create($('#bg'),one,{pins:[{area:'thane',x:409,y:144,z:118,label:'Buyer’s head office (sample firm)',color:'#d1495b'}],onSun:(S)=>{const el=Math.round(S.el*180/Math.PI),now=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});const h=$('#hLive'),tx=`Thane · ${now} IST · ${el>0?'sun '+el+'° up':el>-6?'dusk':'night'}`;if(h.textContent!==tx)h.textContent=tx}});
  document.body.classList.add('realtown');let k=0;const shots=[{area:'thane',cx:380,cy:120,yaw:-0.7,pitch:0.6,scale:1.5},{area:'thane',cx:420,cy:150,yaw:0.1,pitch:0.55,scale:2.1},{area:'thane',cx:250,cy:40,yaw:0.6,pitch:0.7,scale:1.1}];rt.go(shots[0]);setInterval(()=>rt.go(shots[++k%shots.length]),9000)}).catch(()=>{})}catch(e){}
 if(qr&&qs.get('demo')!=='1')setMode('up');
 }
